@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Prédio Assombrado</title>
-<meta name="claude:search" content="Jogo de terror leve em que se procura gatos escondidos num prédio escuro com uma lanterna controlada pelo dedo. Um fantasma persegue a luz e tirar o dedo apaga a lanterna. Cinco andares, três vidas e bateria limitada.">
+<meta name="claude:search" content="Jogo de terror leve em que se procura gatos escondidos num prédio escuro com uma lanterna controlada pelo dedo. O fantasma segue a luz e tirar o dedo apaga a lanterna. 10 cômodos, gatos disfarçados, três vidas, pilha limitada, uma história de família, 3 finais e o modo Apagão. Em português, no celular em pé.">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
 html,body{margin:0;height:100%;background:#06050b;color:#f4efff;font:16px/1.4 system-ui,sans-serif;overflow:hidden}
@@ -165,7 +165,7 @@ function update(dt){
  G.meow-=dt;const left=G.cats.filter(c=>!c.got);
  if(G.meow<=0&&left.length){const c=left[Math.random()*left.length|0],p=P(c),close=L?clamp(1-dist(p,L)/(W+H)*2,0,1):.4;tone(rand(520,720),.55,'triangle',.05+close*.2,p.x/W*2-1,330);c.ping=1;G.meow=rand(1.4,2.6)}
  for(const c of left){c.ping=Math.max(0,(c.ping||0)-dt);
-  if(L&&dist(P(c),L)<R()*.45){c.hold+=dt;if(traco('arisco')&&!c.fugiu&&c.hold>=.55)fugir(c);else if(c.hold>=1.1){c.got=true;if(c.dis){c.pop=1;say('Não era '+(c.dis==='vaso'?'um vaso':'uma almofada')+'. Era um gato!')}tone(660,.15,'sine',.2);setTimeout(()=>tone(990,.3,'sine',.2),120);hud()}}else c.hold=Math.max(0,c.hold-dt*2)}
+  if(L&&dist(P(c),L)<R()*.45){c.hold+=dt;if(traco('arisco')&&!c.fugiu&&c.hold>=.55)fugir(c);else if(c.hold>=1.1){c.got=true;c.pop=1;if(c.dis)say('Não era '+(c.dis==='vaso'?'um vaso':'uma almofada')+'. Era um gato!');else{const n=ROOMS[G.f].cats-G.cats.filter(c=>c.got).length;say(n?'Gato salvo! '+(n>1?'Faltam ':'Falta ')+n+'.':'Todos os gatos salvos!')}tone(660,.15,'sine',.2);setTimeout(()=>tone(990,.3,'sine',.2),120);hud()}}else c.hold=Math.max(0,c.hold-dt*2)}
  if(L){const busy=left.some(c=>dist(P(c),L)<R()*.45);
   for(const p of G.props){if(!p.open&&!busy&&dist(P(p),L)<34){p.hold+=dt;if(p.hold>=1.2)open(p)}else p.hold=Math.max(0,p.hold-dt*2)}
   if(ready()&&dist(P(DOOR),L)<45){G.door+=dt;if(G.door>=1){return lembrar()}}else G.door=0}
@@ -310,7 +310,9 @@ function draw(){
   /* pistas no escuro: olhos que piscam e ondas de miado */
   for(const c of G.cats){if(c.got)continue;const{x:a,y:b}=P(c);if(!L&&!c.dis&&(G.t+c.blink)%6<.35){ell(a-5,b-7,2.5,2.5,'#ffe66b');ell(a+5,b-7,2.5,2.5,'#ffe66b')}
    if(c.ping>0){x.strokeStyle=`rgba(201,166,255,${c.ping*.5})`;x.lineWidth=2;x.beginPath();x.arc(a,b,(1-c.ping)*60+8,0,7);x.stroke()}}
-  if(G.banner>0){x.globalAlpha=Math.min(1,G.banner);x.fillStyle='#c9a6ff';x.textAlign='center';x.font='800 30px system-ui';x.fillText(ROOMS[G.f].n,W/2,H*.3,W-24);x.font='600 16px system-ui';x.fillText('Ache '+ROOMS[G.f].cats+' gatos e a chave',W/2,H*.3+28);x.fillText(ROOMS[G.f].fl+(G.apagao?' · APAGÃO':''),W/2,H*.3-34);x.globalAlpha=1}
+  /* porta liberada: contorno dourado visível mesmo no escuro */
+  if(ready()){const d=P(DOOR);x.strokeStyle=`rgba(255,211,107,${.6+.3*Math.sin(G.t*4)})`;x.lineWidth=3;x.strokeRect(d.x-25,d.y-7,50,52)}
+  if(G.banner>0){x.globalAlpha=Math.min(1,G.banner);x.fillStyle='#c9a6ff';x.textAlign='center';x.font='800 30px system-ui';x.fillText(ROOMS[G.f].n,W/2,H*.3,W-24);x.font='600 16px system-ui';x.fillText('Ache '+ROOMS[G.f].cats+' gatos e '+(G.nf?G.nf+' fusíveis':'a chave'),W/2,H*.3+28);x.fillText(ROOMS[G.f].fl+(G.apagao?' · APAGÃO':''),W/2,H*.3-34);x.globalAlpha=1}
   if(G.nf){const bw=44,w=Math.max(170,G.nf*bw+16),px=W/2-w/2,py=H-116;x.fillStyle='#1c1630ee';x.fillRect(px,py,w,58);x.strokeStyle='#ffd36b';x.lineWidth=2;x.strokeRect(px,py,w,58);x.textAlign='center';x.fillStyle='#ffd36b';x.font='700 12px system-ui';x.fillText(G.fus===G.nf?'LUZ LIGADA':'QUADRO DE LUZ',W/2,py+15);
    for(let k=0;k<G.nf;k++){const bx=W/2-G.nf*bw/2+k*bw+5,lit=k<G.fus;x.fillStyle=lit?'#6fe3a5':'#3b3052';x.fillRect(bx,py+22,34,28);x.fillStyle=lit?'#0c2b1c':'#c9bfe6';x.font='800 16px system-ui';x.fillText(k+1,bx+17,py+42)}
    for(const p of G.props){if(!p.loot.startsWith('fus'))continue;const n=+p.loot.slice(3),q=P(p),volta=!p.open&&n===G.fus+1&&p.visto;if(p.open)p.visto=true;if((p.open&&n>G.fus)||volta){x.globalAlpha=volta?.6+.4*Math.sin(G.t*6):1;x.fillStyle='#ffd36b';x.font='800 18px system-ui';x.fillText('⚡'+n,q.x,q.y-32);x.globalAlpha=1}}}

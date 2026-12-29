@@ -1,5 +1,9 @@
 # Versões
 
+## v1.8 — 29/12/2026
+- "Gato salvo! Falta N." com um salto do gato.
+- Porta liberada brilha no escuro; letreiro dos quartos com fusíveis corrigido.
+
 ## v1.7 — 29/12/2026
 - Correção: save na Portaria agora mostra "Continuar" (e o Apagão se mantém).
 - Vidas salvas: continuar não devolve as 3.
