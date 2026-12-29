@@ -2,7 +2,7 @@ from playwright.sync_api import sync_playwright
 with sync_playwright() as p:
     b=p.chromium.launch();g=b.new_page(viewport={'width':360,'height':640});errs=[]
     g.on('pageerror',lambda e:errs.append(str(e)))
-    g.goto('file:///home/claude/predio/index.html');g.click('#a');g.screenshot(path='/tmp/d.png');g.click('#sk')
+    g.goto(__import__('pathlib').Path(__file__).resolve().with_name('index.html').as_uri());g.click('#a');g.screenshot(path='/tmp/d.png');g.click('#sk')
     g.mouse.move(180,330);g.mouse.down();g.wait_for_timeout(600);g.screenshot(path='/tmp/e.png');g.mouse.up()
     for ch in (0,1):
       if ch: g.click('#a');g.click('#sk')

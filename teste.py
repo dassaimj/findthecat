@@ -1,5 +1,5 @@
 from playwright.sync_api import sync_playwright
-URL='file:///home/claude/predio/index.html'
+URL=__import__('pathlib').Path(__file__).resolve().with_name('index.html').as_uri()
 def ok(n,c,extra=''): print(('OK   ' if c else 'FALHA'),n,extra)
 with sync_playwright() as p:
     b=p.chromium.launch()
