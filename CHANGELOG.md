@@ -1,5 +1,9 @@
 # Versões
 
+## v1.6 — 29/12/2026
+- Correção: piscar a lanterna não paralisa mais o fantasma.
+- Correção: o fim do modo Apagão tem saída para o menu.
+
 ## v1.5 — 29/12/2026
 - Regras próprias em alguns cômodos (vulto atraído, gato que pula, relâmpagos, luz menor).
 - Modo Apagão, liberado após um final, com recorde separado.

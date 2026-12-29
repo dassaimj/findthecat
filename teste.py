@@ -136,4 +136,14 @@ with sync_playwright() as p:
     g.evaluate("()=>{floor(3);salvar()}");g.reload();g.click('#k');ok('continuar mantem o Apagao',g.evaluate("G.apagao&&G.f===3"))
     g.evaluate("()=>{$('dlg').style.display='none';G.t=80;G.parcial=false;ending('x','Fim','d')}")
     ok('recorde do Apagao separado',g.evaluate("localStorage.getItem('predio_recorde')==='50'&&localStorage.getItem('predio_recorde_apagao')==='80'"))
+    g.click('#mn');g.click('#a');ok('do final do Apagao, o Menu volta ao modo normal',g.evaluate('!G.apagao&&G.f===0'))
     ok('sem erros no Apagao',not errs,str(errs));b.close()
+
+# suspeita do vulto: piscar a luz não o segura em 'alerta'; soltar de verdade acalma
+with sync_playwright() as p:
+    b=p.chromium.launch();g=b.new_page(viewport={'width':360,'height':640});errs=[];g.on('pageerror',lambda e:errs.append(str(e)))
+    g.goto(URL);g.click('#a');g.click('#sk')
+    r=g.evaluate("""()=>{const res=[];for(const[on,off]of[[1,1],[1,3],[2,8],[4,12]]){floor(3);G.pause=false;const q=G.ghosts[0];q.grace=0;const L={x:W/2,y:H/2};let n=0;
+      while(n<2000&&q.est!=='caca'){ghostStep(q,n%(on+off)<on?L:null,ROOMS[3],.05);q.grace=0;n++}res.push(q.est)}
+      floor(3);const q=G.ghosts[0];q.grace=0;for(let n=0;n<10;n++)ghostStep(q,{x:1,y:100},ROOMS[3],.05);for(let n=0;n<50;n++)ghostStep(q,null,ROOMS[3],.05);return[res,q.al]}""")
+    ok('piscar a luz termina em caça',all(e=='caca' for e in r[0]),str(r[0]));ok('soltar 2,5 s zera a suspeita',r[1]==0 and not errs,str(r[1]));b.close()

@@ -19,10 +19,11 @@ function ghostStep(g,L,f,dt){
   else if(g.est==='caca'){
    if(luz){g.al=.4;moveGhost(g,L.x/W,(L.y-90)/(H-220),f.v*(G.key?1.2:1),dt)}
    else{g.al-=dt;if(g.al<=0){g.est='patrulha';g.al=0;say('Ele perdeu a luz.');tone(220,.35,'sine',.1,0,140)}}}
-  else if(luz){
+  else if(luz){g.calma=0;
    if(g.est!=='alerta'){g.est='alerta';say('Ele notou a luz... apague!');tone(180,.6,'sawtooth',.16,g.u*2-1,420)}
    g.al+=dt;if(g.al>=(G.f<2?1.2:.8)*(G.apagao?APAGAO.alerta:1)){g.est='caca';g.al=.4}}
-  else{g.est='patrulha';g.al=Math.max(0,g.al-dt*.6);if(moveGhost(g,g.tu,g.tv,f.v*.55,dt)<20){g.tu=Math.random();g.tv=Math.random()}}
+  else{g.est='patrulha';g.calma=(g.calma||0)+dt;if(g.calma>.8)g.al=Math.max(0,g.al-dt*1.2); /* a suspeita fica um tempo: piscar a luz não zera */
+   if(moveGhost(g,g.tu,g.tv,f.v*.55,dt)<20){g.tu=Math.random();g.tv=Math.random()}}
  }
  g.lu=g.u;g.lv=g.v}
 const deitado=()=>H<500&&W>H;
