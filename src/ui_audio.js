@@ -74,8 +74,11 @@ function draw(){
   /* pistas no escuro: olhos que piscam e ondas de miado */
   for(const c of G.cats){if(c.got)continue;const{x:a,y:b}=P(c);if(!L&&(G.t+c.blink)%6<.35){ell(a-5,b-7,2.5,2.5,'#ffe66b');ell(a+5,b-7,2.5,2.5,'#ffe66b')}
    if(c.ping>0){x.strokeStyle=`rgba(201,166,255,${c.ping*.5})`;x.lineWidth=2;x.beginPath();x.arc(a,b,(1-c.ping)*60+8,0,7);x.stroke()}}
-  if(!L){x.fillStyle='#8f84ad';x.textAlign='center';x.font='600 15px system-ui';x.fillText('Lanterna apagada. Toque e arraste.',W/2,H-70,W-24)}
+  if(!L){x.fillStyle='#8f84ad';x.textAlign='center';x.font='600 15px system-ui';x.fillText('Lanterna apagada. Toque e arraste.',W/2,G.nf?H-132:H-70,W-24)}
   if(G.banner>0){x.globalAlpha=Math.min(1,G.banner);x.fillStyle='#c9a6ff';x.textAlign='center';x.font='800 30px system-ui';x.fillText(ROOMS[G.f].n,W/2,H*.3,W-24);x.font='600 16px system-ui';x.fillText('Ache '+ROOMS[G.f].cats+' gatos e a chave',W/2,H*.3+28);x.globalAlpha=1}
+  if(G.nf){const bw=44,w=Math.max(170,G.nf*bw+16),px=W/2-w/2,py=H-116;x.fillStyle='#1c1630ee';x.fillRect(px,py,w,58);x.strokeStyle='#ffd36b';x.lineWidth=2;x.strokeRect(px,py,w,58);x.textAlign='center';x.fillStyle='#ffd36b';x.font='700 12px system-ui';x.fillText(G.fus===G.nf?'LUZ LIGADA':'QUADRO DE LUZ',W/2,py+15);
+   for(let k=0;k<G.nf;k++){const bx=W/2-G.nf*bw/2+k*bw+5,lit=k<G.fus;x.fillStyle=lit?'#6fe3a5':'#3b3052';x.fillRect(bx,py+22,34,28);x.fillStyle=lit?'#0c2b1c':'#c9bfe6';x.font='800 16px system-ui';x.fillText(k+1,bx+17,py+42)}
+   for(const p of G.props){if(!p.loot.startsWith('fus'))continue;const n=+p.loot.slice(3),q=P(p),volta=!p.open&&n===G.fus+1&&p.visto;if(p.open)p.visto=true;if((p.open&&n>G.fus)||volta){x.globalAlpha=volta?.6+.4*Math.sin(G.t*6):1;x.fillStyle='#ffd36b';x.font='800 18px system-ui';x.fillText('⚡'+n,q.x,q.y-32);x.globalAlpha=1}}}
   const tip=ready()?'Ilumine a porta, lá em cima, para sair.':G.noteT>0?G.note:'';if(tip){x.fillStyle='#ffd36b';x.textAlign='center';x.font='700 16px system-ui';x.fillText(tip,W/2,H-44,W-90)}
  }else{x.fillStyle=Math.random()<.5?'#3a0614':'#06050b';x.fillRect(0,0,W,H);ghost(W/2+rand(-10,10),H/2+rand(-10,10),Math.min(W,H)/70*(1.6-G.scare*.4),1)}
  $('bat').firstChild.style.width=G.bat+'%';$('bat').firstChild.style.background=G.bat<20?'#ff5d73':'#ffd36b';
