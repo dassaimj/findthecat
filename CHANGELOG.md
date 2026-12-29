@@ -1,0 +1,17 @@
+# Versões
+
+## v1.2 — 29/12/2026
+- A cor volta ao concluir o cômodo, com uma lembrança da Lucinha.
+- Gatos disfarçados de almofada e de vaso, a partir da Lavanderia.
+
+## v1.1 — 29/12/2026
+- História reescrita, mais clara.
+- Quadro de luz (puzzle dos fusíveis) visível na tela.
+
+## v1.0 — 29/12/2026
+- Primeira versão no GitHub: 10 cômodos, diálogos, 2 finais.
+- Fantasma que patrulha, percebe a luz e caça.
+- Fusíveis, salvamento, nota e recorde.
+- Correções da revisão de qualidade.
+
+Como criar a próxima: anote aqui, faça o commit e marque com `git tag vX.Y`.
