@@ -1,0 +1,38 @@
+/* gato disfarçado: objeto que não é móvel; o rabo e as orelhas entregam */
+function disfarce(c){const{x:a,y:b}=P(c),f=(G.t+c.blink)%2.6,mexe=f<1?Math.sin(f*12)*7:0;ell(a,b+22,22,4,'#0006');
+ x.lineCap='round';x.strokeStyle=c.col;x.lineWidth=7;x.beginPath();x.moveTo(a+14,b+15);x.quadraticCurveTo(a+30,b+20,a+29+mexe*.4,b+2-Math.abs(mexe));x.stroke();x.lineCap='butt';
+ if(f>1.5&&f<2.1){x.fillStyle=c.col;tri(a-12,b-12,a-10,b-27,a-2,b-15);tri(a+12,b-12,a+10,b-27,a+2,b-15)}
+ x.strokeStyle='#e3d3ff';x.lineWidth=1.5;
+ if(c.dis==='vaso'){x.fillStyle='#5f8fc0';x.beginPath();x.moveTo(a-8,b-17);x.quadraticCurveTo(a-6,b-8,a-15,b+1);x.quadraticCurveTo(a-23,b+14,a-10,b+22);x.lineTo(a+10,b+22);x.quadraticCurveTo(a+23,b+14,a+15,b+1);x.quadraticCurveTo(a+6,b-8,a+8,b-17);x.closePath();x.fill();x.stroke();box(a-11,b-21,22,5,'#7fb0dd',2);ell(a,b+7,17,3,'#ffd36b')}
+ else{x.fillStyle='#c0567a';x.beginPath();x.moveTo(a-21,b-15);x.quadraticCurveTo(a,b-8,a+21,b-15);x.quadraticCurveTo(a+15,b+4,a+21,b+21);x.quadraticCurveTo(a,b+15,a-21,b+21);x.quadraticCurveTo(a-15,b+4,a-21,b-15);x.fill();x.stroke();ell(a,b+3,3.5,3.5,'#ffd36b');for(const[i,j]of[[-21,-15],[21,-15],[-21,21],[21,21]])ell(a+i,b+j,3,3,'#ffd36b')}
+ ring(a,b,c.hold/1.1)}
+/* a cor volta: cômodo concluído acende por inteiro e mostra uma lembrança */
+const LEMBRANCAS=['Lucinha pulava amarelinha na portaria enquanto o pai varria.',
+'A Fumaça dormia no cesto de roupa limpa. Amadeu fingia que não via.',
+'Domingo de futebol no rádio. Lucinha torcia só para ver o pai pular.',
+'Bolo de fubá na janela. O primeiro pedaço era sempre dela.',
+'Antes de dormir, Amadeu fazia bichos de sombra com a lanterna.',
+'Ele lia devagar, com o dedo na linha. Ela fingia que ensinava.',
+'Um desenho de giz: pai, filha e gata, os três do mesmo tamanho.',
+'Seis velas no bolo, e Amadeu cantando fora do tom.',
+'O sininho da Fumaça. Lucinha dizia que ele servia para chamar o pai.',
+'Um retrato na cabeceira. Atrás, a lápis: "minha menina, 6 anos".'];
+const PAREDES=['#e9b98a','#a9d6d0','#f0c27b','#f3dc8c','#c9b3ea','#b9d49a','#f2a9a0','#f6b8d0','#d8b48c','#a8c4f0'];
+let rev=null;
+function lembrar(){const i=G.f,jogo=G;G.pause=true;touch=null;rev={g:G,t0:performance.now()};
+ [523,659,784,1047].forEach((f,k)=>setTimeout(()=>tone(f,.9,'sine',.12),k*140));
+ const m=$('mem'),b=$('seg');m.querySelector('p').textContent=LEMBRANCAS[i];m.style.display='flex';b.style.visibility='hidden';
+ setTimeout(()=>b.style.visibility='visible',1200);
+ b.onclick=()=>{if(G!==jogo||!rev)return;rev=null;m.style.display='none';G.pause=false;i===ROOMS.length-1?finale():enter(i+1)}}
+function drawRev(){const k=clamp((performance.now()-rev.t0)/1800,0,1),alt=$('mem').offsetHeight||150,s=clamp((H-alt)/(H-70),.6,1),parede=PAREDES[G.f];
+ x.fillStyle=parede;x.fillRect(0,0,W,H);
+ x.save();x.translate(W*(1-s)/2,0);x.scale(s,s);
+ x.fillStyle='#ffffff33';for(let i=-34;i<W+34;i+=34)x.fillRect(i,0,12,H);
+ door();G.props.forEach(p=>prop({...p,open:false,hold:0}));G.cats.forEach(c=>cat({...c,hold:0}));
+ x.restore();
+ /* fora do círculo que cresce a partir da porta, tudo continua cinza e escuro */
+ const cx=W/2,cy=P(DOOR).y*s,r=k*k*(3-2*k)*Math.hypot(W,H);
+ x.save();x.beginPath();x.rect(0,0,W,H);x.arc(cx,cy,r,0,7);x.clip('evenodd');
+ x.globalCompositeOperation='saturation';x.fillStyle='#777';x.fillRect(0,0,W,H);
+ x.globalCompositeOperation='source-over';x.fillStyle='#06050bb0';x.fillRect(0,0,W,H);x.restore()}
+const drawBase=draw;draw=function(){if(rev&&rev.g===G)drawRev();else drawBase()};

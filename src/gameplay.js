@@ -37,13 +37,14 @@ function update(dt){
   if(L){const k=dist(P(g),L);near=Math.min(near,k);if(k<30&&g.est==='caca'&&g.grace<=0){G.lives--;G.scare=1.4;hud();tone(900,1.2,'sawtooth',.35,0,60);tone(131,1.2,'square',.25);tone(139,1.2,'square',.25);navigator.vibrate&&navigator.vibrate([200,60,300]);return}}
  }
  G.beat-=dt;if(near<R()*2.4&&G.beat<=0){const k=1-near/(R()*2.4);tone(62,.18,'sine',.25+k*.4);setTimeout(()=>tone(52,.2,'sine',.2+k*.3),130);G.beat=1-k*.65}
+ for(const c of G.cats)if(c.pop>0)c.pop-=dt;
  G.meow-=dt;const left=G.cats.filter(c=>!c.got);
  if(G.meow<=0&&left.length){const c=left[Math.random()*left.length|0],p=P(c),close=L?clamp(1-dist(p,L)/(W+H)*2,0,1):.4;tone(rand(520,720),.55,'triangle',.05+close*.2,p.x/W*2-1,330);c.ping=1;G.meow=rand(1.4,2.6)}
  for(const c of left){c.ping=Math.max(0,(c.ping||0)-dt);
-  if(L&&dist(P(c),L)<R()*.45){c.hold+=dt;if(c.hold>=1.1){c.got=true;tone(660,.15,'sine',.2);setTimeout(()=>tone(990,.3,'sine',.2),120);hud()}}else c.hold=Math.max(0,c.hold-dt*2)}
+  if(L&&dist(P(c),L)<R()*.45){c.hold+=dt;if(c.hold>=1.1){c.got=true;if(c.dis){c.pop=1;say('Não era '+(c.dis==='vaso'?'um vaso':'uma almofada')+'. Era um gato!')}tone(660,.15,'sine',.2);setTimeout(()=>tone(990,.3,'sine',.2),120);hud()}}else c.hold=Math.max(0,c.hold-dt*2)}
  if(L){const busy=left.some(c=>dist(P(c),L)<R()*.45);
   for(const p of G.props){if(!p.open&&!busy&&dist(P(p),L)<34){p.hold+=dt;if(p.hold>=1.2)open(p)}else p.hold=Math.max(0,p.hold-dt*2)}
-  if(ready()&&dist(P(DOOR),L)<45){G.door+=dt;if(G.door>=1){if(G.f===ROOMS.length-1)return finale();enter(G.f+1)}}else G.door=0}
+  if(ready()&&dist(P(DOOR),L)<45){G.door+=dt;if(G.door>=1){return lembrar()}}else G.door=0}
 }
 /* a luz fica acima do dedo para não ser coberta */
 const pos=e=>({x:e.clientX,y:e.clientY-(e.pointerType==='touch'?70:0),id:e.pointerId});

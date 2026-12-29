@@ -33,6 +33,11 @@ button:active{filter:brightness(.85)}
 #dlg .who b{margin:0;font-size:17px}
 #dlg .face{width:52px;height:52px;flex:none}
 #dlg .rest{color:transparent}
+#mem{position:fixed;left:0;right:0;bottom:0;display:none;justify-content:center;padding:12px;z-index:2}
+#mem>div{width:100%;max-width:420px;background:#2a1d12f2;border:2px solid #ffd36b;border-radius:16px;padding:12px 14px;text-align:center;color:#fff3dc}
+#mem b{color:#ffd36b;font-size:13px;text-transform:uppercase;letter-spacing:.1em}
+#mem p{margin:4px 0 8px}
+#mem button{font:inherit;font-weight:800;border:0;border-radius:12px;padding:11px 28px;background:#ffd36b;color:#241800}
 </style>
 </head>
 <body>
@@ -41,6 +46,7 @@ button:active{filter:brightness(.85)}
 <div id="bat"><i></i></div>
 <button id="snd">🔊</button>
 <div id="ov"><div></div></div>
+<div id="mem"><div><b>Lembrança</b><p></p><button id="seg">Continuar</button></div></div>
 <div id="dlg"><div></div></div>
 <script>
 const $=id=>document.getElementById(id),cv=$('c'),x=cv.getContext('2d');
@@ -60,7 +66,9 @@ function floor(i){const f=ROOMS[i],sl=slots();G.f=i;G.cats=[];G.key=false;G.door
  const hidden=Math.ceil(f.cats/2),loot=[];for(let k=0;k<hidden;k++)loot.push('cat');const nf=QUADRO[i]||0;G.fus=0;G.nf=nf;if(nf){for(let k=1;k<=nf;k++)loot.push('fus'+k);loot.push('bat','bat')}else loot.push('key','bat');if(i>1)loot.push('boo');if(i>5)loot.push('bat','boo');while(loot.length<f.props)loot.push('none');
  G.props=loot.map(l=>({...sl.pop(),loot:l,hold:0,open:false,t:Math.random()*5|0,s:rand(.9,1.2)}));
  for(let k=0;k<f.cats-hidden;k++)G.cats.push(newCat(sl.pop(),k));
- G.ghosts=[];for(let k=0;k<f.g;k++)G.ghosts.push(ghostAt());G.meow=1;G.banner=2.5;touch=null;if(nf)say('Quadro de luz: fusíveis 1 a '+nf);hud()}
+ /* gatos disfarçados: a partir da Lavanderia; nos dois últimos andares até 2 */
+ const nd=i===0?0:Math.min(i>=7?2:1,G.cats.length),d0=Math.random()<.5?0:1;for(let k=0;k<nd;k++)G.cats[k].dis=['almofada','vaso'][(d0+k)%2];
+ G.ghosts=[];for(let k=0;k<f.g;k++)G.ghosts.push(ghostAt());G.meow=1;G.banner=2.5;touch=null;if(nf)say('Quadro de luz: fusíveis 1 a '+nf);else if(i===1)say('Tem gato fingindo ser objeto. Olhe o rabo!');hud()}
 const newCat=(p,k)=>({u:p.u,v:p.v,hold:0,got:false,blink:rand(0,6),col:COLS[k%4]});
 function say(t){G.note=t;G.noteT=2.2}
 /* fusível fora de ordem fica de lado; quando chega a vez dele, o móvel fecha de novo. Nunca trava. */
@@ -80,7 +88,7 @@ function open(p){p.open=true;
 const Z='Dona Zuleide 📻',N='Nina',A='Amadeu 👻';
 const STORY=[
 [[N,'Minha mãe, Lúcia, morreu em março. O último pedido: "Diga ao meu pai que eu saí."'],[N,'Ela escapou de um incêndio neste prédio, aos seis anos. Ele não.'],[Z,'Nina? É a Zuleide, do 302. Recebi sua carta. Mas hoje a noite está ruim.'],[Z,'Os gatos sumiram, e o vulto do seu avô anda pelos corredores.'],[N,'Então vou achar os gatos. E vou achar ele.'],[Z,'Procure nos móveis. Se ele vier atrás da luz, apague.']],
-[[N,'Uma foto: um homem, uma menina e um gato cinza. É a minha mãe!'],[Z,'Esse é o Amadeu, seu avô. Era o zelador. O gato é a Fumaça.'],[N,'A senhora morava aqui na época?'],[Z,'Morava... Suba, menina.']],
+[[N,'Uma foto: um homem, uma menina e um gato cinza. É a minha mãe!'],[Z,'Esse é o Amadeu, seu avô. Era o zelador. O gato é a Fumaça.'],[Z,'Atenção: os filhos da Fumaça se fingem de almofada e de vaso. O rabo entrega.'],[N,'A senhora morava aqui na época?'],[Z,'Morava... Suba, menina.']],
 [[N,'O corredor está sem luz e a porta, trancada.'],[Z,'É o quadro de luz. Faltam 3 fusíveis, escondidos nos móveis.'],[Z,'Encaixe na ordem: 1, 2, 3. O quadro no rodapé mostra quais já entraram.'],[N,'E quando entrar o último?'],[Z,'A chave cai.']],
 [[A,'Lu... ci... nha...'],[N,'Lucinha! Era assim que chamavam a minha mãe.'],[N,'Vô? Sou eu, a Nina!'],[Z,'Ele não escuta. Para ele, ainda é a noite do fogo.']],
 [[N,'O que faria ele escutar?'],[Z,'Ele subiu atrás da menina e da gata. Não sabe se saíram.'],[Z,'Uma bisneta da Fumaça vive no sótão. É igualzinha a ela.'],[N,'Se ele vir a gata, pode me ouvir.']],
@@ -131,13 +139,14 @@ function update(dt){
   if(L){const k=dist(P(g),L);near=Math.min(near,k);if(k<30&&g.est==='caca'&&g.grace<=0){G.lives--;G.scare=1.4;hud();tone(900,1.2,'sawtooth',.35,0,60);tone(131,1.2,'square',.25);tone(139,1.2,'square',.25);navigator.vibrate&&navigator.vibrate([200,60,300]);return}}
  }
  G.beat-=dt;if(near<R()*2.4&&G.beat<=0){const k=1-near/(R()*2.4);tone(62,.18,'sine',.25+k*.4);setTimeout(()=>tone(52,.2,'sine',.2+k*.3),130);G.beat=1-k*.65}
+ for(const c of G.cats)if(c.pop>0)c.pop-=dt;
  G.meow-=dt;const left=G.cats.filter(c=>!c.got);
  if(G.meow<=0&&left.length){const c=left[Math.random()*left.length|0],p=P(c),close=L?clamp(1-dist(p,L)/(W+H)*2,0,1):.4;tone(rand(520,720),.55,'triangle',.05+close*.2,p.x/W*2-1,330);c.ping=1;G.meow=rand(1.4,2.6)}
  for(const c of left){c.ping=Math.max(0,(c.ping||0)-dt);
-  if(L&&dist(P(c),L)<R()*.45){c.hold+=dt;if(c.hold>=1.1){c.got=true;tone(660,.15,'sine',.2);setTimeout(()=>tone(990,.3,'sine',.2),120);hud()}}else c.hold=Math.max(0,c.hold-dt*2)}
+  if(L&&dist(P(c),L)<R()*.45){c.hold+=dt;if(c.hold>=1.1){c.got=true;if(c.dis){c.pop=1;say('Não era '+(c.dis==='vaso'?'um vaso':'uma almofada')+'. Era um gato!')}tone(660,.15,'sine',.2);setTimeout(()=>tone(990,.3,'sine',.2),120);hud()}}else c.hold=Math.max(0,c.hold-dt*2)}
  if(L){const busy=left.some(c=>dist(P(c),L)<R()*.45);
   for(const p of G.props){if(!p.open&&!busy&&dist(P(p),L)<34){p.hold+=dt;if(p.hold>=1.2)open(p)}else p.hold=Math.max(0,p.hold-dt*2)}
-  if(ready()&&dist(P(DOOR),L)<45){G.door+=dt;if(G.door>=1){if(G.f===ROOMS.length-1)return finale();enter(G.f+1)}}else G.door=0}
+  if(ready()&&dist(P(DOOR),L)<45){G.door+=dt;if(G.door>=1){return lembrar()}}else G.door=0}
 }
 /* a luz fica acima do dedo para não ser coberta */
 const pos=e=>({x:e.clientX,y:e.clientY-(e.pointerType==='touch'?70:0),id:e.pointerId});
@@ -238,11 +247,11 @@ function draw(){
  if(L&&G.scare<=0){const r=R()*(G.bat<20&&Math.random()<.15?.55:1);
   x.save();x.beginPath();x.arc(L.x,L.y,r,0,7);x.clip();x.fillStyle='#3b3052';x.fillRect(0,0,W,H);
   x.strokeStyle='#463a60';x.lineWidth=2;for(let i=0;i<W;i+=34){x.beginPath();x.moveTo(i,0);x.lineTo(i,H);x.stroke()}
-  door();G.props.forEach(prop);G.cats.filter(c=>!c.got).forEach(cat);G.ghosts.forEach(g=>{const p=P(g);ghost(p.x,p.y,1,.9)});
+  door();G.props.forEach(prop);G.cats.forEach(c=>{if(!c.got)(c.dis?disfarce:cat)(c);else if(c.pop>0)cat({...c,v:c.v-Math.sin(c.pop*3.14)*.06,hold:0})});G.ghosts.forEach(g=>{const p=P(g);ghost(p.x,p.y,1,.9)});
   const gr=x.createRadialGradient(L.x,L.y,r*.35,L.x,L.y,r);gr.addColorStop(0,'#06050b00');gr.addColorStop(.55,'#06050b00');gr.addColorStop(1,'#06050bfa');x.fillStyle=gr;x.fillRect(L.x-r,L.y-r,r*2,r*2);x.restore()}
  if(G.scare<=0){
   /* pistas no escuro: olhos que piscam e ondas de miado */
-  for(const c of G.cats){if(c.got)continue;const{x:a,y:b}=P(c);if(!L&&(G.t+c.blink)%6<.35){ell(a-5,b-7,2.5,2.5,'#ffe66b');ell(a+5,b-7,2.5,2.5,'#ffe66b')}
+  for(const c of G.cats){if(c.got)continue;const{x:a,y:b}=P(c);if(!L&&!c.dis&&(G.t+c.blink)%6<.35){ell(a-5,b-7,2.5,2.5,'#ffe66b');ell(a+5,b-7,2.5,2.5,'#ffe66b')}
    if(c.ping>0){x.strokeStyle=`rgba(201,166,255,${c.ping*.5})`;x.lineWidth=2;x.beginPath();x.arc(a,b,(1-c.ping)*60+8,0,7);x.stroke()}}
   if(!L){x.fillStyle='#8f84ad';x.textAlign='center';x.font='600 15px system-ui';x.fillText('Lanterna apagada. Toque e arraste.',W/2,G.nf?H-132:H-70,W-24)}
   if(G.banner>0){x.globalAlpha=Math.min(1,G.banner);x.fillStyle='#c9a6ff';x.textAlign='center';x.font='800 30px system-ui';x.fillText(ROOMS[G.f].n,W/2,H*.3,W-24);x.font='600 16px system-ui';x.fillText('Ache '+ROOMS[G.f].cats+' gatos e a chave',W/2,H*.3+28);x.globalAlpha=1}
@@ -256,6 +265,44 @@ function draw(){
 function panel(h){$('ov').style.display='flex';$('ov').firstChild.innerHTML=h}
 $('snd').setAttribute('aria-label','Som');
 $('snd').onclick=()=>{sound=!sound;$('snd').textContent=sound?'🔊':'🔇';if(sound)audio();else amb()};
+/* gato disfarçado: objeto que não é móvel; o rabo e as orelhas entregam */
+function disfarce(c){const{x:a,y:b}=P(c),f=(G.t+c.blink)%2.6,mexe=f<1?Math.sin(f*12)*7:0;ell(a,b+22,22,4,'#0006');
+ x.lineCap='round';x.strokeStyle=c.col;x.lineWidth=7;x.beginPath();x.moveTo(a+14,b+15);x.quadraticCurveTo(a+30,b+20,a+29+mexe*.4,b+2-Math.abs(mexe));x.stroke();x.lineCap='butt';
+ if(f>1.5&&f<2.1){x.fillStyle=c.col;tri(a-12,b-12,a-10,b-27,a-2,b-15);tri(a+12,b-12,a+10,b-27,a+2,b-15)}
+ x.strokeStyle='#e3d3ff';x.lineWidth=1.5;
+ if(c.dis==='vaso'){x.fillStyle='#5f8fc0';x.beginPath();x.moveTo(a-8,b-17);x.quadraticCurveTo(a-6,b-8,a-15,b+1);x.quadraticCurveTo(a-23,b+14,a-10,b+22);x.lineTo(a+10,b+22);x.quadraticCurveTo(a+23,b+14,a+15,b+1);x.quadraticCurveTo(a+6,b-8,a+8,b-17);x.closePath();x.fill();x.stroke();box(a-11,b-21,22,5,'#7fb0dd',2);ell(a,b+7,17,3,'#ffd36b')}
+ else{x.fillStyle='#c0567a';x.beginPath();x.moveTo(a-21,b-15);x.quadraticCurveTo(a,b-8,a+21,b-15);x.quadraticCurveTo(a+15,b+4,a+21,b+21);x.quadraticCurveTo(a,b+15,a-21,b+21);x.quadraticCurveTo(a-15,b+4,a-21,b-15);x.fill();x.stroke();ell(a,b+3,3.5,3.5,'#ffd36b');for(const[i,j]of[[-21,-15],[21,-15],[-21,21],[21,21]])ell(a+i,b+j,3,3,'#ffd36b')}
+ ring(a,b,c.hold/1.1)}
+/* a cor volta: cômodo concluído acende por inteiro e mostra uma lembrança */
+const LEMBRANCAS=['Lucinha pulava amarelinha na portaria enquanto o pai varria.',
+'A Fumaça dormia no cesto de roupa limpa. Amadeu fingia que não via.',
+'Domingo de futebol no rádio. Lucinha torcia só para ver o pai pular.',
+'Bolo de fubá na janela. O primeiro pedaço era sempre dela.',
+'Antes de dormir, Amadeu fazia bichos de sombra com a lanterna.',
+'Ele lia devagar, com o dedo na linha. Ela fingia que ensinava.',
+'Um desenho de giz: pai, filha e gata, os três do mesmo tamanho.',
+'Seis velas no bolo, e Amadeu cantando fora do tom.',
+'O sininho da Fumaça. Lucinha dizia que ele servia para chamar o pai.',
+'Um retrato na cabeceira. Atrás, a lápis: "minha menina, 6 anos".'];
+const PAREDES=['#e9b98a','#a9d6d0','#f0c27b','#f3dc8c','#c9b3ea','#b9d49a','#f2a9a0','#f6b8d0','#d8b48c','#a8c4f0'];
+let rev=null;
+function lembrar(){const i=G.f,jogo=G;G.pause=true;touch=null;rev={g:G,t0:performance.now()};
+ [523,659,784,1047].forEach((f,k)=>setTimeout(()=>tone(f,.9,'sine',.12),k*140));
+ const m=$('mem'),b=$('seg');m.querySelector('p').textContent=LEMBRANCAS[i];m.style.display='flex';b.style.visibility='hidden';
+ setTimeout(()=>b.style.visibility='visible',1200);
+ b.onclick=()=>{if(G!==jogo||!rev)return;rev=null;m.style.display='none';G.pause=false;i===ROOMS.length-1?finale():enter(i+1)}}
+function drawRev(){const k=clamp((performance.now()-rev.t0)/1800,0,1),alt=$('mem').offsetHeight||150,s=clamp((H-alt)/(H-70),.6,1),parede=PAREDES[G.f];
+ x.fillStyle=parede;x.fillRect(0,0,W,H);
+ x.save();x.translate(W*(1-s)/2,0);x.scale(s,s);
+ x.fillStyle='#ffffff33';for(let i=-34;i<W+34;i+=34)x.fillRect(i,0,12,H);
+ door();G.props.forEach(p=>prop({...p,open:false,hold:0}));G.cats.forEach(c=>cat({...c,hold:0}));
+ x.restore();
+ /* fora do círculo que cresce a partir da porta, tudo continua cinza e escuro */
+ const cx=W/2,cy=P(DOOR).y*s,r=k*k*(3-2*k)*Math.hypot(W,H);
+ x.save();x.beginPath();x.rect(0,0,W,H);x.arc(cx,cy,r,0,7);x.clip('evenodd');
+ x.globalCompositeOperation='saturation';x.fillStyle='#777';x.fillRect(0,0,W,H);
+ x.globalCompositeOperation='source-over';x.fillStyle='#06050bb0';x.fillRect(0,0,W,H);x.restore()}
+const drawBase=draw;draw=function(){if(rev&&rev.g===G)drawRev();else drawBase()};
 function loop(t){const dt=Math.min(.05,(t-last)/1000||0);last=t;if(G)update(dt);draw();requestAnimationFrame(loop)}
 let saved=0;try{saved=+localStorage.getItem('predio')||0}catch(e){}
 if(!ROOMS[saved])saved=0;

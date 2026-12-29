@@ -68,11 +68,11 @@ function draw(){
  if(L&&G.scare<=0){const r=R()*(G.bat<20&&Math.random()<.15?.55:1);
   x.save();x.beginPath();x.arc(L.x,L.y,r,0,7);x.clip();x.fillStyle='#3b3052';x.fillRect(0,0,W,H);
   x.strokeStyle='#463a60';x.lineWidth=2;for(let i=0;i<W;i+=34){x.beginPath();x.moveTo(i,0);x.lineTo(i,H);x.stroke()}
-  door();G.props.forEach(prop);G.cats.filter(c=>!c.got).forEach(cat);G.ghosts.forEach(g=>{const p=P(g);ghost(p.x,p.y,1,.9)});
+  door();G.props.forEach(prop);G.cats.forEach(c=>{if(!c.got)(c.dis?disfarce:cat)(c);else if(c.pop>0)cat({...c,v:c.v-Math.sin(c.pop*3.14)*.06,hold:0})});G.ghosts.forEach(g=>{const p=P(g);ghost(p.x,p.y,1,.9)});
   const gr=x.createRadialGradient(L.x,L.y,r*.35,L.x,L.y,r);gr.addColorStop(0,'#06050b00');gr.addColorStop(.55,'#06050b00');gr.addColorStop(1,'#06050bfa');x.fillStyle=gr;x.fillRect(L.x-r,L.y-r,r*2,r*2);x.restore()}
  if(G.scare<=0){
   /* pistas no escuro: olhos que piscam e ondas de miado */
-  for(const c of G.cats){if(c.got)continue;const{x:a,y:b}=P(c);if(!L&&(G.t+c.blink)%6<.35){ell(a-5,b-7,2.5,2.5,'#ffe66b');ell(a+5,b-7,2.5,2.5,'#ffe66b')}
+  for(const c of G.cats){if(c.got)continue;const{x:a,y:b}=P(c);if(!L&&!c.dis&&(G.t+c.blink)%6<.35){ell(a-5,b-7,2.5,2.5,'#ffe66b');ell(a+5,b-7,2.5,2.5,'#ffe66b')}
    if(c.ping>0){x.strokeStyle=`rgba(201,166,255,${c.ping*.5})`;x.lineWidth=2;x.beginPath();x.arc(a,b,(1-c.ping)*60+8,0,7);x.stroke()}}
   if(!L){x.fillStyle='#8f84ad';x.textAlign='center';x.font='600 15px system-ui';x.fillText('Lanterna apagada. Toque e arraste.',W/2,G.nf?H-132:H-70,W-24)}
   if(G.banner>0){x.globalAlpha=Math.min(1,G.banner);x.fillStyle='#c9a6ff';x.textAlign='center';x.font='800 30px system-ui';x.fillText(ROOMS[G.f].n,W/2,H*.3,W-24);x.font='600 16px system-ui';x.fillText('Ache '+ROOMS[G.f].cats+' gatos e a chave',W/2,H*.3+28);x.globalAlpha=1}

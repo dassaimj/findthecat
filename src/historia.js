@@ -1,7 +1,7 @@
 const Z='Dona Zuleide 📻',N='Nina',A='Amadeu 👻';
 const STORY=[
 [[N,'Minha mãe, Lúcia, morreu em março. O último pedido: "Diga ao meu pai que eu saí."'],[N,'Ela escapou de um incêndio neste prédio, aos seis anos. Ele não.'],[Z,'Nina? É a Zuleide, do 302. Recebi sua carta. Mas hoje a noite está ruim.'],[Z,'Os gatos sumiram, e o vulto do seu avô anda pelos corredores.'],[N,'Então vou achar os gatos. E vou achar ele.'],[Z,'Procure nos móveis. Se ele vier atrás da luz, apague.']],
-[[N,'Uma foto: um homem, uma menina e um gato cinza. É a minha mãe!'],[Z,'Esse é o Amadeu, seu avô. Era o zelador. O gato é a Fumaça.'],[N,'A senhora morava aqui na época?'],[Z,'Morava... Suba, menina.']],
+[[N,'Uma foto: um homem, uma menina e um gato cinza. É a minha mãe!'],[Z,'Esse é o Amadeu, seu avô. Era o zelador. O gato é a Fumaça.'],[Z,'Atenção: os filhos da Fumaça se fingem de almofada e de vaso. O rabo entrega.'],[N,'A senhora morava aqui na época?'],[Z,'Morava... Suba, menina.']],
 [[N,'O corredor está sem luz e a porta, trancada.'],[Z,'É o quadro de luz. Faltam 3 fusíveis, escondidos nos móveis.'],[Z,'Encaixe na ordem: 1, 2, 3. O quadro no rodapé mostra quais já entraram.'],[N,'E quando entrar o último?'],[Z,'A chave cai.']],
 [[A,'Lu... ci... nha...'],[N,'Lucinha! Era assim que chamavam a minha mãe.'],[N,'Vô? Sou eu, a Nina!'],[Z,'Ele não escuta. Para ele, ainda é a noite do fogo.']],
 [[N,'O que faria ele escutar?'],[Z,'Ele subiu atrás da menina e da gata. Não sabe se saíram.'],[Z,'Uma bisneta da Fumaça vive no sótão. É igualzinha a ela.'],[N,'Se ele vir a gata, pode me ouvir.']],

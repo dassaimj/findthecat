@@ -7,7 +7,7 @@ with sync_playwright() as p:
     for ch in (0,1):
       if ch: g.click('#a');g.click('#sk')
       print(g.evaluate("""()=>{let n=0,rooms=new Set();while(n++<40000){if($('dlg').style.display==='flex'){const k=$('sk')||$('nx');if(k){k.click();continue}break}
-        rooms.add(G.f);G.ghosts.forEach(q=>q.grace=9);G.bat=100;
+        if($('mem').style.display==='flex'){$('seg').click();continue}rooms.add(G.f);G.ghosts.forEach(q=>q.grace=9);G.bat=100;
         const c=G.cats.find(c=>!c.got),pr=G.props.find(p=>!p.open);
         touch={...P(c||(!G.key||G.cats.filter(c=>c.got).length<ROOMS[G.f].cats?pr:DOOR)),id:1};update(.05)}return[rooms.size,G.t,$('dlg').innerText]}"""))
       g.click('#c%d'%ch)
