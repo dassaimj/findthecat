@@ -1,5 +1,10 @@
 # Versões
 
+## v1.3 — 29/12/2026
+- Roteiro revisado e 3º final (sininho opcional no último cômodo).
+- Progresso e som mais confiáveis; áudio destravado no toque (iPhone, não testado em aparelho).
+- "Desafiar um amigo" com nota e tempo; botão para ver os outros finais.
+
 ## v1.2 — 29/12/2026
 - A cor volta ao concluir o cômodo, com uma lembrança da Lucinha.
 - Gatos disfarçados de almofada e de vaso, a partir da Lavanderia.

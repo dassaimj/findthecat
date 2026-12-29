@@ -1,4 +1,5 @@
 from playwright.sync_api import sync_playwright
+from pathlib import Path
 URL=__import__('pathlib').Path(__file__).resolve().with_name('index.html').as_uri()
 def ok(n,c,extra=''): print(('OK   ' if c else 'FALHA'),n,extra)
 with sync_playwright() as p:
@@ -34,4 +35,66 @@ with sync_playwright() as p:
     r=g.evaluate("""()=>{floor(6);$('dlg').style.display='none';G.pause=false;const q=G.ghosts[0];q.fin=0;touch=null;let s=new Set();for(let n=0;n<200;n++){update(.05);s.add(q.est)}
       const volta=q.est==='patrulha'&&q.u>=0;q.fin=0;update(.05);for(let n=0;n<30;n++)update(.05);q.u=.5;q.v=.5;update(.05);return[volta,q.est,[...s].length]}""")
     ok('fantasma some e volta; BU com ele fora nao o manda embora de novo',r[0] and r[1]=='patrulha',str(r))
-    ok('sem erros nos extras',not errs,str(errs));b.close()
+    ok('sem erros nos extras',not errs,str(errs));errs.clear()
+    # roteiro x jogo, numa origem http simulada (em file:// o localStorage as vezes se perde no reload do teste)
+    html=Path(__file__).resolve().with_name('index.html').read_text()
+    g.route('http://predio.test/**',lambda r:r.fulfill(body=html,content_type='text/html; charset=utf-8'))
+    g.goto('http://predio.test/');g.evaluate("localStorage.clear()");g.reload();g.click('#a');g.click('#sk')
+    r=g.evaluate("""()=>{const t=i=>STORY[i].map(l=>l[1]).join(' '),num={3:/3 fusíveis|Três fusíveis/,4:/Quatro fusíveis/},bad=[];
+      if(STORY.length!==ROOMS.length||LEMBRANCAS.length!==ROOMS.length)bad.push('tamanho');
+      for(let i=0;i<ROOMS.length;i++){floor(i);if(QUADRO[i]&&!num[QUADRO[i]].test(t(i)))bad.push('fusivel '+i);
+        const d=G.cats.filter(c=>c.dis).length;if(i===0?d!==0:d<1)bad.push('disfarce '+i);
+        if(G.props.some(p=>p.loot==='sino')!==(i===9))bad.push('sino '+i)}
+      if(!/almofada e de vaso/.test(t(1)))bad.push('aviso disfarce');if(!/dois/.test(t(6))||ROOMS[6].g!==2||ROOMS[5].g!==1)bad.push('vultos');return bad}""")
+    ok('STORY bate com fusiveis, disfarces, vultos e sininho',not r,str(r))
+    # save durante a lembranca
+    for i,esp in ((3,4),(9,9)):
+        g.evaluate(f"()=>{{floor({i});$('dlg').style.display='none';G.sino=true;lembrar()}}");g.reload()
+        sv=g.evaluate("()=>[+localStorage.getItem('predio'),JSON.parse(localStorage.getItem('predio_run')).f]")
+        g.click('#k');ok(f'fechar na lembranca do comodo {i+1} retoma no {esp+1}',sv==[esp,esp] and g.evaluate(f"()=>G.f==={esp}&&G.sino===false&&!G.parcial"),str(sv))
+    g.click('#sk');g.click('#snd');g.reload()
+    ok('mudo fica guardado',g.evaluate("()=>localStorage.getItem('predio_som')==='0'&&!sound&&$('snd').textContent==='🔇'"))
+    g.evaluate("localStorage.clear()");g.reload()
+    for ev in ('touchend','click'):
+        ok(f'{ev} destrava o audio',g.evaluate(f"()=>{{ac=undefined;document.dispatchEvent(new Event('{ev}'));return !!ac}}"))
+    # 3o final, rever finais e desafio
+    g.click('#a');g.click('#sk')
+    def final(k):
+        for n in range(3):
+            if g.is_visible('#c0'): break
+            g.click('#nx')
+        q=g.locator('#dlg .big').count();g.click(f'#c{k}')
+        for n in range(12):
+            if g.is_visible('#nx'): g.click('#nx')
+        return q
+    g.evaluate("()=>{floor(9);$('dlg').style.display='none';G.pause=false;const p=G.props.find(p=>p.loot==='sino');open(p);G.t=100;finale()}")
+    q=final(2);a=g.inner_text('#ov')
+    ok('sininho abre o 3o final',q==3 and 'Pai e filha' in a and 'Existem 3 finais.' in a,str(q))
+    rec=g.evaluate("localStorage.getItem('predio_recorde')");g.click('#v');q=final(0);a=g.inner_text('#ov')
+    ok('rever finais nao muda tempo nem recorde',q==3 and '1:40' in a and 'Novo recorde' in a and g.evaluate("localStorage.getItem('predio_recorde')")==rec and g.evaluate("G.t")==100)
+    g.evaluate("()=>{window.enviado=null;Object.defineProperty(navigator,'share',{value:d=>{enviado=d.text;return Promise.resolve()},configurable:true})}");g.click('#b')
+    tx=g.evaluate("enviado");ok('desafio com nota e tempo, sem link fora de http','Nota S em 1:40' in tx and 'Consegue S' in tx and 'file:' not in tx,tx)
+    g.evaluate("""()=>{window.copiado=null;Object.defineProperty(navigator,'share',{value:()=>Promise.reject(new Error('x')),configurable:true});
+      Object.defineProperty(navigator,'clipboard',{value:{writeText:t=>{copiado=t;return Promise.resolve()}},configurable:true})}""");g.click('#b');g.wait_for_timeout(100)
+    ok('sem compartilhar, copia',g.evaluate("copiado")==tx)
+    tx=g.evaluate("textoDesafio('x')");ok('desafio inclui o link em http','http://predio.test/' in tx,tx)
+    g.click('#a');g.click('#sk');g.evaluate("()=>{floor(9);G.pause=false;finale()}")
+    g.click('#nx');ok('sem sininho so ha 2 escolhas',g.locator('#dlg .big').count()==2)
+    ok('sem erros nos novos testes',not errs,str(errs));errs.clear()
+    # bateria: bot visita gatos e moveis em ordem aleatoria (180 px/s e 0,5 s de pausa por alvo)
+    g.click('#snd') if g.evaluate("!sound") else None
+    g.goto(URL);g.click('#a');g.click('#sk')
+    r=g.evaluate(r"""([vel,pausa,N])=>{sound=false;const out=[];
+ for(let i=0;i<ROOMS.length;i++){let ok=0,soma=0;
+  for(let n=0;n<N;n++){G.pause=false;G.scare=0;floor(i);const pos={x:W/2,y:H/2};let alvo=null,espera=0;
+   for(let k=0;k<12000&&!ready()&&G.bat>0;k++){
+    const gatos=G.cats.filter(c=>!c.got),pool=[...gatos,...G.props.filter(p=>!p.open)];
+    if(!alvo||!pool.includes(alvo)){alvo=pool[Math.random()*pool.length|0];espera=pausa}
+    const perto=gatos.find(c=>dist(P(c),P(alvo))<R()*.45);if(perto)alvo=perto;
+    const q=P(alvo),d=dist(pos,q),s=Math.min(d,vel*.05);
+    if(espera>0)espera-=.05;else if(d>0){pos.x+=(q.x-pos.x)/d*s;pos.y+=(q.y-pos.y)/d*s}
+    G.ghosts.forEach(g=>g.grace=9e9);touch={x:pos.x,y:pos.y,id:1};update(.05)}
+   const fim=G.bat-(dist(pos,P(DOOR))/vel+1)*1.3;if(ready()&&fim>0){ok++;soma+=fim}touch=null}
+  out.push([i+1,Math.round(ok*100/N),Math.round(soma/(ok||1))])}
+ $('ov').style.display='none';G.pause=false;return out}""",[180,.5,200])
+    ok('bateria basta em 95% das tentativas em todo comodo',all(c[1]>=95 for c in r) and not errs,str([c[1] for c in r]));b.close()

@@ -85,4 +85,8 @@ function draw(){
 }
 function panel(h){$('ov').style.display='flex';$('ov').firstChild.innerHTML=h}
 $('snd').setAttribute('aria-label','Som');
-$('snd').onclick=()=>{sound=!sound;$('snd').textContent=sound?'🔊':'🔇';if(sound)audio();else amb()};
+try{sound=localStorage.getItem('predio_som')!=='0'}catch(e){}
+$('snd').textContent=sound?'🔊':'🔇';
+$('snd').onclick=()=>{sound=!sound;$('snd').textContent=sound?'🔊':'🔇';try{localStorage.setItem('predio_som',sound?'1':'0')}catch(e){}if(sound)audio();else amb()};
+/* iPhone só libera o áudio em alguns gestos: touchend e click também destravam */
+['touchend','click'].forEach(n=>document.addEventListener(n,audio,true));

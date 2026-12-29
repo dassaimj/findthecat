@@ -8,18 +8,20 @@ function disfarce(c){const{x:a,y:b}=P(c),f=(G.t+c.blink)%2.6,mexe=f<1?Math.sin(f
  ring(a,b,c.hold/1.1)}
 /* a cor volta: cômodo concluído acende por inteiro e mostra uma lembrança */
 const LEMBRANCAS=['Lucinha pulava amarelinha na portaria enquanto o pai varria.',
-'A Fumaça dormia no cesto de roupa limpa. Amadeu fingia que não via.',
+'A Fumaça dormia na roupa limpa. Amadeu fingia que não via.',
 'Domingo de futebol no rádio. Lucinha torcia só para ver o pai pular.',
 'Bolo de fubá na janela. O primeiro pedaço era sempre dela.',
-'Antes de dormir, Amadeu fazia bichos de sombra com a lanterna.',
+'No escuro, Amadeu fazia passarinho de sombra para ela não ter medo.',
 'Ele lia devagar, com o dedo na linha. Ela fingia que ensinava.',
 'Um desenho de giz: pai, filha e gata, os três do mesmo tamanho.',
-'Seis velas no bolo, e Amadeu cantando fora do tom.',
-'O sininho da Fumaça. Lucinha dizia que ele servia para chamar o pai.',
-'Um retrato na cabeceira. Atrás, a lápis: "minha menina, 6 anos".'];
+'Seis velas no bolo. Ele apagou junto, para ela não queimar o dedo.',
+'O sininho da Fumaça. Lucinha tocava, e o pai vinha de onde estivesse.',
+'Na cabeceira, um retrato. Atrás, a lápis: "minha menina, 6 anos".'];
 const PAREDES=['#e9b98a','#a9d6d0','#f0c27b','#f3dc8c','#c9b3ea','#b9d49a','#f2a9a0','#f6b8d0','#d8b48c','#a8c4f0'];
 let rev=null;
 function lembrar(){const i=G.f,jogo=G;G.pause=true;touch=null;rev={g:G,t0:performance.now()};
+ /* fechou durante a lembrança: o save já aponta para o cômodo seguinte (no último, para o último) */
+ G.prox=Math.min(i+1,ROOMS.length-1);salvar();
  [523,659,784,1047].forEach((f,k)=>setTimeout(()=>tone(f,.9,'sine',.12),k*140));
  const m=$('mem'),b=$('seg');m.querySelector('p').textContent=LEMBRANCAS[i];m.style.display='flex';b.style.visibility='hidden';
  setTimeout(()=>b.style.visibility='visible',1200);

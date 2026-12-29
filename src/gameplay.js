@@ -28,7 +28,7 @@ const deitado=()=>H<500&&W>H;
 const ready=()=>G.key&&G.cats.filter(c=>c.got).length===ROOMS[G.f].cats;
 function update(dt){
  if(G.pause)return;if(deitado()){touch=null;return}G.t+=dt;G.banner-=dt;G.noteT-=dt;
- if(G.scare>0){G.scare-=dt;if(G.scare<=0){if(G.lives<=0)return lose('O fantasma te pegou.');G.ghosts=G.ghosts.map(ghostAt);touch=null}return}
+ if(G.scare>0){G.scare-=dt;if(G.scare<=0){if(G.lives<=0)return lose('Amadeu achou que a sua luz era fogo.');G.ghosts=G.ghosts.map(ghostAt);touch=null}return}
  const L=touch,f=ROOMS[G.f];
  if(L){G.bat-=dt*1.3;if(G.bat<=0){G.bat=0;return lose('A lanterna apagou.')}}
  let near=1e9;

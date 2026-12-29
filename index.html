@@ -62,8 +62,8 @@ const DOOR={u:.5,v:-.02};
 const COLS=['#f4a259','#e8e4ef','#c9a27e','#e76f51'];
 /* cômodos com quadro de luz: índice -> fusíveis, achados em ordem (o último derruba a chave) */
 const QUADRO={2:3,5:3,8:4};
-function floor(i){const f=ROOMS[i],sl=slots();G.f=i;G.cats=[];G.key=false;G.door=0;G.note='';G.noteT=0;G.bat=100;
- const hidden=Math.ceil(f.cats/2),loot=[];for(let k=0;k<hidden;k++)loot.push('cat');const nf=QUADRO[i]||0;G.fus=0;G.nf=nf;if(nf){for(let k=1;k<=nf;k++)loot.push('fus'+k);loot.push('bat','bat')}else loot.push('key','bat');if(i>1)loot.push('boo');if(i>5)loot.push('bat','boo');while(loot.length<f.props)loot.push('none');
+function floor(i){const f=ROOMS[i],sl=slots();G.f=i;G.cats=[];G.key=false;G.door=0;G.note='';G.sino=false;G.prox=null;G.noteT=0;G.bat=100;
+ const hidden=Math.ceil(f.cats/2),loot=[];for(let k=0;k<hidden;k++)loot.push('cat');const nf=QUADRO[i]||0;G.fus=0;G.nf=nf;if(nf){for(let k=1;k<=nf;k++)loot.push('fus'+k);loot.push('bat','bat')}else loot.push('key','bat');if(i>1)loot.push('boo');if(i>5)loot.push('bat','boo');if(i===9)loot.push('sino');while(loot.length<f.props)loot.push('none');
  G.props=loot.map(l=>({...sl.pop(),loot:l,hold:0,open:false,t:Math.random()*5|0,s:rand(.9,1.2)}));
  for(let k=0;k<f.cats-hidden;k++)G.cats.push(newCat(sl.pop(),k));
  /* gatos disfarçados: a partir da Lavanderia; nos dois últimos andares até 2 */
@@ -84,22 +84,26 @@ function open(p){p.open=true;
  else if(p.loot==='key'){G.key=true;say('Você achou a chave. Ele ouviu...');tone(1200,.3,'sine',.2)}
  else if(p.loot==='bat'){G.bat=Math.min(100,G.bat+35);say('Pilha nova!');tone(880,.3,'sine',.2)}
  else if(p.loot==='boo'){say('BU! O barulho chamou o fantasma!');tone(200,.8,'sawtooth',.3,0,80);const g=G.ghosts[0];g.u=clamp(p.u+(p.u<.5?.3:-.3),0,1);g.v=p.v;g.grace=.6}
+ else if(p.loot==='sino'){G.sino=true;say('O sininho da Fumaça!');tone(1568,.6,'sine',.2)}
  else say('Vazio.');hud()}
 const Z='Dona Zuleide 📻',N='Nina',A='Amadeu 👻';
 const STORY=[
-[[N,'Minha mãe, Lúcia, morreu em março. O último pedido: "Diga ao meu pai que eu saí."'],[N,'Ela escapou de um incêndio neste prédio, aos seis anos. Ele não.'],[Z,'Nina? É a Zuleide, do 302. Recebi sua carta. Mas hoje a noite está ruim.'],[Z,'Os gatos sumiram, e o vulto do seu avô anda pelos corredores.'],[N,'Então vou achar os gatos. E vou achar ele.'],[Z,'Procure nos móveis. Se ele vier atrás da luz, apague.']],
-[[N,'Uma foto: um homem, uma menina e um gato cinza. É a minha mãe!'],[Z,'Esse é o Amadeu, seu avô. Era o zelador. O gato é a Fumaça.'],[Z,'Atenção: os filhos da Fumaça se fingem de almofada e de vaso. O rabo entrega.'],[N,'A senhora morava aqui na época?'],[Z,'Morava... Suba, menina.']],
-[[N,'O corredor está sem luz e a porta, trancada.'],[Z,'É o quadro de luz. Faltam 3 fusíveis, escondidos nos móveis.'],[Z,'Encaixe na ordem: 1, 2, 3. O quadro no rodapé mostra quais já entraram.'],[N,'E quando entrar o último?'],[Z,'A chave cai.']],
-[[A,'Lu... ci... nha...'],[N,'Lucinha! Era assim que chamavam a minha mãe.'],[N,'Vô? Sou eu, a Nina!'],[Z,'Ele não escuta. Para ele, ainda é a noite do fogo.']],
-[[N,'O que faria ele escutar?'],[Z,'Ele subiu atrás da menina e da gata. Não sabe se saíram.'],[Z,'Uma bisneta da Fumaça vive no sótão. É igualzinha a ela.'],[N,'Se ele vir a gata, pode me ouvir.']],
-[[N,'Outro quadro de luz. Três fusíveis, na ordem.'],[N,'E um recorte de 1987: "Incêndio começou com uma vela no sótão."'],[N,'Aqui diz que a menina estava sozinha. Quem cuidava dela?'],[Z,'...Ache os fusíveis.']],
-[[A,'Quem... deixou... a vela...'],[N,'Minha mãe cresceu achando que foi ela.'],[Z,'Não foi. Ela nunca teve culpa de nada.'],[N,'Como a senhora pode ter tanta certeza?']],
-[[Z,'Porque a vela era minha. Eu cuidava da Lúcia naquela noite.'],[Z,'Acendi a vela, desci para ver um namorado e deixei ela sozinha.'],[N,'E deixou ela carregar essa culpa por trinta e nove anos?'],[Z,'Deixei. Tive medo. Me odeie depois, agora ache a gata.']],
-[[N,'O sótão. O quadro está derretido em volta. Quatro fusíveis.'],[A,'Lucinha... está quente... cadê você...'],[Z,'Vou subir, Nina. Com bengala e tudo.'],[N,'Por quê?'],[Z,'Porque quem tem que contar a ele sou eu.']],
-[[N,'O quarto dele. A cama pequena ainda está arrumada.'],[A,'Quem... acende... no meu quarto...'],[Z,'Estou na escada.'],[N,'É agora. Ou ele me ouve, ou eu fujo daqui.']]];
-function finale(){const good=()=>dialog([[N,'Vô, sou filha da Lucinha. Ela saiu. O senhor salvou a sua menina.'],[A,'Saiu...? E essa gata... Fumaça?'],[N,'A bisneta dela.'],[Z,'Amadeu, a vela era minha. Me perdoe.'],[A,'Minha filha saiu. Era só isso que eu precisava saber.'],[N,'Recado entregue, mãe.']],()=>ending('😻','Final: O recado entregue','Amadeu descansou sabendo que a filha viveu. Nina levou a gata cinzenta para casa.'));
- const bad=()=>dialog([[N,'Desculpa. Eu não consigo.'],[A,'Queima... de novo... Lucinha, corre...'],[Z,'Nina, espera! Ele ainda não sabe!'],[N,'Os gatos estão comigo. Acabou.'],[A,'Lu... ci... nha...']],()=>ending('🕯️','Final: A vela acesa','Nina saiu viva. O recado da mãe ficou sem entrega, e à meia-noite alguém ainda chama.'));
- dialog([[A,'Fogo... sai da minha casa...'],[N,'A gata no colo, a lanterna na mão.']],null,[['Dizer quem você é e mostrar a gata',good],['Apontar a luz no vulto e fugir',bad]])}
+[[N,'Minha mãe, Lúcia, morreu em março. Pediu: "Diga ao meu pai que eu saí."'],[N,'Ele morreu em 1987, no incêndio deste prédio. Ela tinha seis anos.'],[Z,'Nina? É a Zuleide, do 302. Escrevi à sua mãe: à noite, alguém ainda chama por ela.'],[Z,'É o vulto do seu avô. Ele acha que a sua lanterna é fogo, e vem apagar.'],[Z,'Se ele vier, tire o dedo. E regra dele: ninguém sobe deixando gato no escuro.'],[N,'Então acho os gatos, a chave e subo até ele.']],
+[[N,'Uma foto: um homem, uma menina e uma gata cinza. É a minha mãe!'],[Z,'Esse é o Amadeu, o zelador. A gata é a Fumaça.'],[Z,'Atenção: os netos dela se fingem de almofada e de vaso. O rabo entrega.'],[N,'A senhora já morava aqui?'],[Z,'Morava... Suba, menina.']],
+[[N,'Sem luz no corredor, e a porta está trancada.'],[Z,'É o quadro de luz. Faltam 3 fusíveis, escondidos nos móveis.'],[Z,'Encaixe na ordem: 1, 2, 3. O quadro no rodapé mostra quais já entraram.'],[N,'E quando entrar o último?'],[Z,'A chave cai.']],
+[[A,'Lu... ci... nha...'],[N,'Lucinha! Era assim que chamavam a minha mãe.'],[N,'Vô? Sou eu, a Nina!'],[Z,'Ele não escuta. Para ele, ainda é a noite do fogo.'],[Z,'Ele não quer te machucar. Quer te tirar de perto das chamas.']],
+[[N,'O que faria ele escutar?'],[Z,'Ele subiu atrás da menina e da gata. Morreu sem saber se saíram.'],[Z,'A Fumaça saiu. Uma bisneta dela, igualzinha, vive no sótão.'],[N,'Se ele vir a gata, talvez me ouça.']],
+[[N,'Outro quadro de luz. Três fusíveis, na ordem.'],[N,'Um recorte de 1987: "Vela no sótão. A menina estava sozinha."'],[N,'Mamãe dizia: "Fui eu." Mas quem deixa uma criança sozinha com uma vela?'],[Z,'...Ache os fusíveis.']],
+[[A,'Lucinha! Sai daí! Lucinha!'],[N,'Agora são dois vultos!'],[Z,'Os dois são ele. Um procura em cima, o outro embaixo. Como naquela noite.'],[N,'Ele nunca parou de procurar...']],
+[[A,'Quem... deixou... a vela...'],[N,'Minha mãe morreu achando que foi ela.'],[Z,'Não foi. A vela era minha. Era eu quem cuidava dela.'],[Z,'Desci para ver um namorado. Quando voltei, já ardia.'],[Z,'Tirei a menina pela escada dos fundos. Ele subiu pela da frente.'],[N,'E deixou ela se culpar por trinta e nove anos?'],[Z,'Deixei. Por medo. Me odeie depois. Agora vá até ele.']],
+[[N,'O sótão. O quadro derreteu em volta. Quatro fusíveis.'],[A,'Lucinha... está quente... cadê você...'],[Z,'Vou subir, Nina. Com bengala e tudo.'],[N,'Por quê?'],[Z,'Porque quem tem que contar a ele sou eu.']],
+[[N,'O quarto dele. A cama pequena ainda está arrumada.'],[A,'Quem... acende... no meu quarto...'],[Z,'A bisneta da Fumaça está aí. E procure o sininho dela, se puder.'],[N,'É agora. Ou ele me ouve, ou eu fujo daqui.']]];
+function finale(){const good=()=>dialog([[N,'Vô, sou a Nina, filha da Lucinha. Ela saiu daquele fogo.'],[A,'Saiu...? E essa gata... Fumaça?'],[N,'A bisneta dela.'],[Z,'Amadeu, a vela era minha. Levei a menina pelos fundos. Me perdoe.'],[A,'Minha filha saiu. Era só isso que eu precisava saber.'],[N,'Recado entregue, mãe.']],()=>ending('😻','Final: O recado entregue','Amadeu descansou sabendo que a filha viveu. Nina levou a gata cinza para casa.'));
+ const bad=()=>dialog([[N,'Desculpa. Eu não consigo.'],[A,'Fogo... de novo... Lucinha, corre...'],[Z,'Nina, espera! Ele ainda não sabe!'],[N,'Acabou. Eu vou embora.'],[A,'Lu... ci... nha...']],()=>ending('🕯️','Final: A vela acesa','Nina saiu viva. O recado ficou sem entrega, e à meia-noite alguém ainda chama.'));
+ const bell=()=>dialog([[N,'Trim... trim...'],[A,'O sininho... Lucinha está me chamando.'],[N,'Ela saiu, vô. Cresceu. E nunca esqueceu o senhor.'],[Z,'A culpa foi minha, Amadeu. Nunca foi dela.'],[A,'Então diga a ela... que não foi culpa dela.'],[N,'Ela já se foi, vô. Em março.'],[A,'Então eu mesmo digo.'],[N,'Ele fez um passarinho de sombra na parede. E não teve medo da luz.']],()=>ending('🔔','Final: Pai e filha','Amadeu não só descansou: foi ao encontro de Lucinha.'));
+ const op=[['Dizer quem você é e mostrar a gata',good],['Apontar a luz no vulto e fugir',bad]];
+ if(G.sino)op.push(['Tocar o sininho da Fumaça',bell]);
+ dialog([[A,'Fogo... sai da minha casa...'],[N,'A gata no colo, a lanterna na mão.']],null,op)}
 /* coordenadas 0..1 para sobreviver a rotação de tela */
 const P=o=>({x:o.u*W,y:90+o.v*(H-220)});
 function ghostAt(){const e=Math.random()<.5;return{u:e?rand(0,.15):rand(.85,1),v:rand(0,1),tu:rand(0,1),tv:rand(0,1),grace:2.5,est:'patrulha',al:0,t:0,fin:rand(8,12)}}
@@ -130,7 +134,7 @@ const deitado=()=>H<500&&W>H;
 const ready=()=>G.key&&G.cats.filter(c=>c.got).length===ROOMS[G.f].cats;
 function update(dt){
  if(G.pause)return;if(deitado()){touch=null;return}G.t+=dt;G.banner-=dt;G.noteT-=dt;
- if(G.scare>0){G.scare-=dt;if(G.scare<=0){if(G.lives<=0)return lose('O fantasma te pegou.');G.ghosts=G.ghosts.map(ghostAt);touch=null}return}
+ if(G.scare>0){G.scare-=dt;if(G.scare<=0){if(G.lives<=0)return lose('Amadeu achou que a sua luz era fogo.');G.ghosts=G.ghosts.map(ghostAt);touch=null}return}
  const L=touch,f=ROOMS[G.f];
  if(L){G.bat-=dt*1.3;if(G.bat<=0){G.bat=0;return lose('A lanterna apagou.')}}
  let near=1e9;
@@ -158,7 +162,7 @@ addEventListener('contextmenu',e=>e.preventDefault());
 /* progressão: 'predio' guarda só o cômodo (compatível); tempo e capturas vão em 'predio_run' */
 const lerJSON=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
 const num=v=>typeof v==='number'&&Number.isFinite(v)&&v>=0;
-function salvar(){if(!G||G.fim)return;try{localStorage.setItem('predio',G.f);localStorage.setItem('predio_run',JSON.stringify({f:G.f,t:G.t,pego:G.pego,parcial:G.parcial}))}catch(e){}}
+function salvar(){if(!G||G.fim)return;const f=G.prox??G.f;try{localStorage.setItem('predio',f);localStorage.setItem('predio_run',JSON.stringify({f,t:G.t,pego:G.pego,parcial:G.parcial}))}catch(e){}}
 const tempoTxt=s=>{s=Math.floor(s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 const nota=(t,n)=>n===0&&t<=360?'S':n<=1&&t<=480?'A':n<=3&&t<=720?'B':'C';
 /* conta cada captura (vida perdida) sem mexer no gameplay */
@@ -168,15 +172,25 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)salvar()});
 function enter(i){floor(i);salvar();dialog(STORY[i])}
 function start(i=0){G={lives:3,bat:100,t:0,beat:0,scare:0,pause:false,f:0,pego:0,parcial:false,fim:false};if(i>0){const r=lerJSON('predio_run');if(r&&r.f===i&&num(r.t)&&num(r.pego)){G.t=r.t;G.pego=Math.floor(r.pego);G.parcial=!!r.parcial}else G.parcial=true}$('ov').style.display='none';audio();enter(i)}
 function lose(why){const i=G.f;G.pause=true;touch=null;salvar();panel(`<div style="font-size:56px">👻</div><h1>${G.bat<=0?'Ficou no escuro':'Te pegaram'}</h1><p>${why}</p><p>Você volta ao começo deste cômodo.</p><button id="a">Tentar de novo</button>`);$('a').onclick=()=>{$('ov').style.display='none';G.lives=3;G.scare=0;G.pause=false;floor(i)}}
+function textoDesafio(t){const n=nota(G.t,G.pego);
+ let txt=`Prédio Assombrado. ${t}.`+(G.parcial?'':` Nota ${n} em ${tempoTxt(G.t)}.`)+(!G.parcial&&n==='S'?' Consegue S também?':' Consegue S?');
+ if(/^https?:/.test(location.protocol))txt+=' '+location.href;
+ return txt}
+function copiar(txt,b){(navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>b.textContent='Copiado!').catch(()=>b.textContent=txt)}
+/* compartilha pelo celular; se não der (ou não existir), copia. Cancelar não copia. */
+function desafiar(txt,b){if(!navigator.share)return copiar(txt,b);
+ try{navigator.share({text:txt}).catch(e=>{if(!e||e.name!=='AbortError')copiar(txt,b)})}catch(e){copiar(txt,b)}}
 function ending(e,t,d){G.pause=true;G.fim=true;try{localStorage.removeItem('predio');localStorage.removeItem('predio_run')}catch(_){}
- const tm=tempoTxt(G.t),vezes=G.pego===1?'1 vez':G.pego+' vezes';let rec=lerJSON('predio_recorde');if(!num(rec)||!rec)rec=0;
- /* partida retomada de um save sem dados não vale nota nem recorde */
- let linha='Partida retomada de um save antigo: sem nota nem recorde.';
- if(!G.parcial){const novo=!rec||G.t<rec;if(novo){rec=G.t;try{localStorage.setItem('predio_recorde',JSON.stringify(rec))}catch(_){}}
-  linha=`Nota <b>${nota(G.t,G.pego)}</b> · ${novo?'Novo recorde!':'Recorde: '+tempoTxt(rec)}`}
- const txt=`Prédio Assombrado. ${t}${G.parcial?'':` em ${tm}, pego ${vezes}`}. E você, qual final consegue?`;
- panel(`<div style="font-size:56px">${e}</div><h1>${t}</h1><p>${d}</p><p>Tempo${G.parcial?' (parcial)':''}: <b>${tm}</b> · Pego ${vezes}</p><p>${linha}</p><p>Existem 2 finais.</p><button id="a">Jogar de novo</button><button class="sec" id="b">Copiar desafio</button>`);
- $('a').onclick=()=>start(0);$('b').onclick=()=>{const b=$('b');(navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>b.textContent='Copiado!').catch(()=>b.textContent=txt)}}
+ const tm=tempoTxt(G.t),vezes=G.pego===1?'1 vez':G.pego+' vezes';
+ /* nota e recorde são calculados uma vez só: rever finais não mexe neles */
+ if(!G.linha){let rec=lerJSON('predio_recorde');if(!num(rec)||!rec)rec=0;
+  /* partida retomada de um save sem dados não vale nota nem recorde */
+  G.linha='Partida retomada de um save antigo: sem nota nem recorde.';
+  if(!G.parcial){const novo=!rec||G.t<rec;if(novo){rec=G.t;try{localStorage.setItem('predio_recorde',JSON.stringify(rec))}catch(_){}}
+   G.linha=`Nota <b>${nota(G.t,G.pego)}</b> · ${novo?'Novo recorde!':'Recorde: '+tempoTxt(rec)}`}}
+ const txt=textoDesafio(t);
+ panel(`<div style="font-size:56px">${e}</div><h1>${t}</h1><p>${d}</p><p>Tempo${G.parcial?' (parcial)':''}: <b>${tm}</b> · Pego ${vezes}</p><p>${G.linha}</p><p>Existem 3 finais.</p><button id="a">Jogar de novo</button><button class="sec" id="v">Ver os outros finais</button><button class="sec" id="b">Desafiar um amigo</button>`);
+ $('a').onclick=()=>start(0);$('v').onclick=()=>{$('ov').style.display='none';finale()};$('b').onclick=()=>desafiar(txt,$('b'))}
 /* retratos: [cor, desenho] por personagem; nomes novos ganham cor própria */
 function face(w){const svg=(c,d)=>[c,`<svg class="face" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="23" fill="#2a2144" stroke="${c}" stroke-width="2"/>${d}</svg>`];
  const eyes='<circle cx="19" cy="25" r="2" fill="#221"/><circle cx="29" cy="25" r="2" fill="#221"/>';
@@ -264,7 +278,11 @@ function draw(){
 }
 function panel(h){$('ov').style.display='flex';$('ov').firstChild.innerHTML=h}
 $('snd').setAttribute('aria-label','Som');
-$('snd').onclick=()=>{sound=!sound;$('snd').textContent=sound?'🔊':'🔇';if(sound)audio();else amb()};
+try{sound=localStorage.getItem('predio_som')!=='0'}catch(e){}
+$('snd').textContent=sound?'🔊':'🔇';
+$('snd').onclick=()=>{sound=!sound;$('snd').textContent=sound?'🔊':'🔇';try{localStorage.setItem('predio_som',sound?'1':'0')}catch(e){}if(sound)audio();else amb()};
+/* iPhone só libera o áudio em alguns gestos: touchend e click também destravam */
+['touchend','click'].forEach(n=>document.addEventListener(n,audio,true));
 /* gato disfarçado: objeto que não é móvel; o rabo e as orelhas entregam */
 function disfarce(c){const{x:a,y:b}=P(c),f=(G.t+c.blink)%2.6,mexe=f<1?Math.sin(f*12)*7:0;ell(a,b+22,22,4,'#0006');
  x.lineCap='round';x.strokeStyle=c.col;x.lineWidth=7;x.beginPath();x.moveTo(a+14,b+15);x.quadraticCurveTo(a+30,b+20,a+29+mexe*.4,b+2-Math.abs(mexe));x.stroke();x.lineCap='butt';
@@ -275,18 +293,20 @@ function disfarce(c){const{x:a,y:b}=P(c),f=(G.t+c.blink)%2.6,mexe=f<1?Math.sin(f
  ring(a,b,c.hold/1.1)}
 /* a cor volta: cômodo concluído acende por inteiro e mostra uma lembrança */
 const LEMBRANCAS=['Lucinha pulava amarelinha na portaria enquanto o pai varria.',
-'A Fumaça dormia no cesto de roupa limpa. Amadeu fingia que não via.',
+'A Fumaça dormia na roupa limpa. Amadeu fingia que não via.',
 'Domingo de futebol no rádio. Lucinha torcia só para ver o pai pular.',
 'Bolo de fubá na janela. O primeiro pedaço era sempre dela.',
-'Antes de dormir, Amadeu fazia bichos de sombra com a lanterna.',
+'No escuro, Amadeu fazia passarinho de sombra para ela não ter medo.',
 'Ele lia devagar, com o dedo na linha. Ela fingia que ensinava.',
 'Um desenho de giz: pai, filha e gata, os três do mesmo tamanho.',
-'Seis velas no bolo, e Amadeu cantando fora do tom.',
-'O sininho da Fumaça. Lucinha dizia que ele servia para chamar o pai.',
-'Um retrato na cabeceira. Atrás, a lápis: "minha menina, 6 anos".'];
+'Seis velas no bolo. Ele apagou junto, para ela não queimar o dedo.',
+'O sininho da Fumaça. Lucinha tocava, e o pai vinha de onde estivesse.',
+'Na cabeceira, um retrato. Atrás, a lápis: "minha menina, 6 anos".'];
 const PAREDES=['#e9b98a','#a9d6d0','#f0c27b','#f3dc8c','#c9b3ea','#b9d49a','#f2a9a0','#f6b8d0','#d8b48c','#a8c4f0'];
 let rev=null;
 function lembrar(){const i=G.f,jogo=G;G.pause=true;touch=null;rev={g:G,t0:performance.now()};
+ /* fechou durante a lembrança: o save já aponta para o cômodo seguinte (no último, para o último) */
+ G.prox=Math.min(i+1,ROOMS.length-1);salvar();
  [523,659,784,1047].forEach((f,k)=>setTimeout(()=>tone(f,.9,'sine',.12),k*140));
  const m=$('mem'),b=$('seg');m.querySelector('p').textContent=LEMBRANCAS[i];m.style.display='flex';b.style.visibility='hidden';
  setTimeout(()=>b.style.visibility='visible',1200);

@@ -5,8 +5,8 @@ const DOOR={u:.5,v:-.02};
 const COLS=['#f4a259','#e8e4ef','#c9a27e','#e76f51'];
 /* cômodos com quadro de luz: índice -> fusíveis, achados em ordem (o último derruba a chave) */
 const QUADRO={2:3,5:3,8:4};
-function floor(i){const f=ROOMS[i],sl=slots();G.f=i;G.cats=[];G.key=false;G.door=0;G.note='';G.noteT=0;G.bat=100;
- const hidden=Math.ceil(f.cats/2),loot=[];for(let k=0;k<hidden;k++)loot.push('cat');const nf=QUADRO[i]||0;G.fus=0;G.nf=nf;if(nf){for(let k=1;k<=nf;k++)loot.push('fus'+k);loot.push('bat','bat')}else loot.push('key','bat');if(i>1)loot.push('boo');if(i>5)loot.push('bat','boo');while(loot.length<f.props)loot.push('none');
+function floor(i){const f=ROOMS[i],sl=slots();G.f=i;G.cats=[];G.key=false;G.door=0;G.note='';G.sino=false;G.prox=null;G.noteT=0;G.bat=100;
+ const hidden=Math.ceil(f.cats/2),loot=[];for(let k=0;k<hidden;k++)loot.push('cat');const nf=QUADRO[i]||0;G.fus=0;G.nf=nf;if(nf){for(let k=1;k<=nf;k++)loot.push('fus'+k);loot.push('bat','bat')}else loot.push('key','bat');if(i>1)loot.push('boo');if(i>5)loot.push('bat','boo');if(i===9)loot.push('sino');while(loot.length<f.props)loot.push('none');
  G.props=loot.map(l=>({...sl.pop(),loot:l,hold:0,open:false,t:Math.random()*5|0,s:rand(.9,1.2)}));
  for(let k=0;k<f.cats-hidden;k++)G.cats.push(newCat(sl.pop(),k));
  /* gatos disfarçados: a partir da Lavanderia; nos dois últimos andares até 2 */
@@ -27,4 +27,5 @@ function open(p){p.open=true;
  else if(p.loot==='key'){G.key=true;say('Você achou a chave. Ele ouviu...');tone(1200,.3,'sine',.2)}
  else if(p.loot==='bat'){G.bat=Math.min(100,G.bat+35);say('Pilha nova!');tone(880,.3,'sine',.2)}
  else if(p.loot==='boo'){say('BU! O barulho chamou o fantasma!');tone(200,.8,'sawtooth',.3,0,80);const g=G.ghosts[0];g.u=clamp(p.u+(p.u<.5?.3:-.3),0,1);g.v=p.v;g.grace=.6}
+ else if(p.loot==='sino'){G.sino=true;say('O sininho da Fumaça!');tone(1568,.6,'sine',.2)}
  else say('Vazio.');hud()}
