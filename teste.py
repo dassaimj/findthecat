@@ -137,7 +137,26 @@ with sync_playwright() as p:
     g.evaluate("()=>{$('dlg').style.display='none';G.t=80;G.parcial=false;ending('x','Fim','d')}")
     ok('recorde do Apagao separado',g.evaluate("localStorage.getItem('predio_recorde')==='50'&&localStorage.getItem('predio_recorde_apagao')==='80'"))
     g.click('#mn');g.click('#a');ok('do final do Apagao, o Menu volta ao modo normal',g.evaluate('!G.apagao&&G.f===0'))
-    ok('sem erros no Apagao',not errs,str(errs));b.close()
+    ok('sem erros no Apagao',not errs,str(errs));errs.clear()
+    # save na Portaria, vidas e cartao
+    g.evaluate("G=null;localStorage.clear()");g.reload()
+    ok('sem save, menu oferece Comecar',not g.is_visible('#k') and g.inner_text('#a')=='Começar' and 'modo silencioso' in g.inner_text('#ov'))
+    g.evaluate("localStorage.setItem('predio_apagao','1')");g.reload();g.click('#apg');g.click('#sk');g.click('#pa');g.click('#sair')
+    ok('Portaria salva: menu mostra Continuar',g.is_visible('#k') and 'Portaria (Apagão)' in g.inner_text('#k'))
+    g.click('#k');ok('Portaria no Apagao volta como Apagao',g.evaluate("G.f===0&&G.apagao&&!G.parcial"))
+    g.evaluate("()=>{$('dlg').style.display='none';G.lives=1;G.pego=2;salvar()}");g.reload();g.click('#k')
+    ok('continuar restaura as vidas',g.evaluate("G.lives===1&&G.pego===2"))
+    g.click('#sk');g.click('#pa');g.click('#sair');g.click('#k');ok('Menu e Continuar nao devolve 3 vidas',g.evaluate("G.lives===1"))
+    g.evaluate("()=>{G.lives=0;salvar();G=null}");g.reload();g.click('#k');ok('save sem vidas volta com 3',g.evaluate("G.lives===3"))
+    g.evaluate("()=>{$('dlg').style.display='none';G.t=100;G.pego=1;ending('😻','Final: O recado entregue','d');Object.defineProperty(navigator,'share',{value:undefined,configurable:true})}")
+    ok('cartao e vertical 1080x1920',g.evaluate("(()=>{const c=cartao('x','Final: y');return c.width===1080&&c.height===1920})()"))
+    with g.expect_download() as dl: g.click('#card')
+    dl.value.save_as('/tmp/cartao.png')
+    ok('sem share, baixa o PNG',Path('/tmp/cartao.png').read_bytes()[:4]==b'\x89PNG' and dl.value.suggested_filename=='predio-assombrado.png')
+    g.evaluate("()=>{window.arq=null;Object.defineProperty(navigator,'canShare',{value:()=>true,configurable:true});Object.defineProperty(navigator,'share',{value:d=>{arq=d.files&&d.files[0];return Promise.resolve()},configurable:true})}");g.click('#card')
+    ok('com share, envia o arquivo',g.evaluate("!!arq&&arq.type==='image/png'&&arq.size>1000"))
+    ok('texto do desafio continua disponivel',g.is_visible('#b'))
+    ok('sem erros no save e cartao',not errs,str(errs));b.close()
 
 # suspeita do vulto: piscar a luz não o segura em 'alerta'; soltar de verdade acalma
 with sync_playwright() as p:

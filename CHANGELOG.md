@@ -1,5 +1,11 @@
 # Versões
 
+## v1.7 — 29/12/2026
+- Correção: save na Portaria agora mostra "Continuar" (e o Apagão se mantém).
+- Vidas salvas: continuar não devolve as 3.
+- Cartão de resultado em imagem vertical para compartilhar ou baixar.
+- Aviso no menu para iPhone em modo silencioso.
+
 ## v1.6 — 29/12/2026
 - Correção: piscar a lanterna não paralisa mais o fantasma.
 - Correção: o fim do modo Apagão tem saída para o menu.
