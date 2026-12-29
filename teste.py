@@ -100,7 +100,40 @@ with sync_playwright() as p:
     const q=P(alvo),d=dist(pos,q),s=Math.min(d,vel*.05);
     if(espera>0)espera-=.05;else if(d>0){pos.x+=(q.x-pos.x)/d*s;pos.y+=(q.y-pos.y)/d*s}
     G.ghosts.forEach(g=>g.grace=9e9);touch={x:pos.x,y:pos.y,id:1};update(.05)}
-   const fim=G.bat-(dist(pos,P(DOOR))/vel+1)*1.3;if(ready()&&fim>0){ok++;soma+=fim}touch=null}
+   const fim=G.bat-(dist(pos,P(DOOR))/vel+1)*gasto();if(ready()&&fim>0){ok++;soma+=fim}touch=null}
   out.push([i+1,Math.round(ok*100/N),Math.round(soma/(ok||1))])}
  $('ov').style.display='none';G.pause=false;return out}""",[180,.5,200])
-    ok('bateria basta em 95% das tentativas em todo comodo',all(c[1]>=95 for c in r) and not errs,str([c[1] for c in r]));b.close()
+    ok('bateria basta em 95% das tentativas em todo comodo',all(c[1]>=95 for c in r) and not errs,str([c[1] for c in r]))
+    # Apagao com o vulto ativo: o bot solta o dedo quando o vulto que notou a luz chega perto
+    r=g.evaluate(r"""(N)=>{sound=false;const out=[];G.apagao=true;
+ for(let i=0;i<ROOMS.length;i++){let ok=0,soma=0,pego=0;
+  for(let n=0;n<N;n++){G.pause=false;G.scare=0;G.lives=3;floor(i);$('dlg').style.display='none';const pos={x:W/2,y:H/2};let alvo=null,espera=0,solto=0;
+   for(let k=0;k<12000&&!ready()&&G.bat>0&&G.lives>0;k++){
+    if(G.scare>0){update(.05);continue}
+    const gatos=G.cats.filter(c=>!c.got),pool=[...gatos,...G.props.filter(p=>!p.open)];
+    if(!alvo||!pool.includes(alvo)){alvo=pool[Math.random()*pool.length|0];espera=.5}
+    const perto=gatos.find(c=>dist(P(c),P(alvo))<R()*.45);if(perto)alvo=perto;
+    if(G.ghosts.some(q=>(q.est==='alerta'||q.est==='caca')&&(dist(P(q),pos)<75||dist(P(q),P(alvo))<60)))solto=1.2;
+    if(solto>0){solto-=.05;touch=null;update(.05);continue}
+    const q=P(alvo),d=dist(pos,q),s=Math.min(d,9);
+    if(espera>0)espera-=.05;else if(d>0){pos.x+=(q.x-pos.x)/d*s;pos.y+=(q.y-pos.y)/d*s}
+    touch={x:pos.x,y:pos.y,id:1};update(.05)}
+   const fim=G.bat-(dist(pos,P(DOOR))/180+1)*gasto();if(ready()&&fim>0&&G.lives>0){ok++;soma+=fim}pego+=3-G.lives;touch=null}
+  out.push([i+1,Math.round(ok*100/N),Math.round(soma/(ok||1)),+(pego/N).toFixed(2)])}
+ G.apagao=false;$('ov').style.display='none';G.pause=false;return out}""",200)
+    ok('Apagao vencivel em 90% das tentativas em todo comodo',all(c[1]>=90 for c in r) and not errs,str([c[1] for c in r]));print('     [comodo,% vitoria,pilha que sobra,capturas]',r)
+    for w,h in [(320,568),(390,844)]:
+        g.set_viewport_size({'width':w,'height':h})
+        r=g.evaluate("""()=>{let falha=0;for(let n=0;n<500;n++){G.pause=false;G.scare=0;floor(9);G.ghosts=[];G.cats.forEach(c=>c.got=true);
+          const s=P(G.props.find(p=>p.loot==='sino'));for(let k=0;k<40&&!G.sino;k++){touch={x:s.x,y:s.y,id:1};G.bat=100;update(.05)}if(!G.sino||!s)falha++}
+          let base=0;for(let n=0;n<500;n++){floor(2);for(const o of[...G.props,...G.cats])base=Math.max(base,P(o).y+33*(o.s||1))}touch=null;return[falha,Math.round(base),H-116]}""")
+        ok(f'{w}x{h} sininho sempre alcancavel',r[0]==0,f'falhas={r[0]}');ok(f'{w}x{h} moveis acima do quadro de luz',r[1]<=r[2],f'base={r[1]} quadro={r[2]}')
+    g.set_viewport_size({'width':360,'height':640})
+    g.evaluate("G=null;localStorage.clear()");g.reload()
+    ok('Apagao fechado antes de um final',not g.is_visible('#apg'))
+    g.click('#a');g.click('#sk');g.evaluate("()=>{floor(9);$('dlg').style.display='none';G.t=50;ending('x','Fim','d')}");g.click('#ap');g.click('#sk')
+    ok('Apagao liberado pelo final',g.evaluate("G.apagao&&G.f===0"))
+    g.evaluate("()=>{floor(3);salvar()}");g.reload();g.click('#k');ok('continuar mantem o Apagao',g.evaluate("G.apagao&&G.f===3"))
+    g.evaluate("()=>{$('dlg').style.display='none';G.t=80;G.parcial=false;ending('x','Fim','d')}")
+    ok('recorde do Apagao separado',g.evaluate("localStorage.getItem('predio_recorde')==='50'&&localStorage.getItem('predio_recorde_apagao')==='80'"))
+    ok('sem erros no Apagao',not errs,str(errs));b.close()

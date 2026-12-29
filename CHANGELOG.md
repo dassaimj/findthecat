@@ -1,5 +1,10 @@
 # Versões
 
+## v1.5 — 29/12/2026
+- Regras próprias em alguns cômodos (vulto atraído, gato que pula, relâmpagos, luz menor).
+- Modo Apagão, liberado após um final, com recorde separado.
+- Móveis não invadem mais o quadro de luz em tela pequena.
+
 ## v1.4 — 29/12/2026
 - Botão de pausa (continuar, como jogar, som, menu).
 - Tutorial na Portaria; "Continuar" em primeiro no menu, e "Recomeçar" pede confirmação.

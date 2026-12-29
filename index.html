@@ -65,7 +65,13 @@ const rand=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v))
 const R=()=>clamp(Math.min(W,H)*.2,62,110);
 /* cômodos: andar, nome, gatos, fantasmas, velocidade, móveis */
 const ROOMS=[['Térreo','Portaria',2,1,28,7],['Térreo','Lavanderia',3,1,34,8],['1º andar','Sala do 101',3,1,40,9],['1º andar','Cozinha do 102',4,1,44,9],['2º andar','Quarto do 201',4,1,50,10],['2º andar','Biblioteca',4,1,56,11],['3º andar','Ateliê',4,2,44,11],['3º andar','Salão de festas',5,2,48,12],['Sótão','Depósito',5,2,54,12],['Sótão','Quarto do Amadeu',4,2,62,13]].map(([fl,n,cats,g,v,props])=>({fl,n,cats,g,v,props}));
-function slots(){const a=[];for(let c=0;c<4;c++)for(let l=0;l<5;l++)a.push({u:.13+c*.247+rand(-.04,.04),v:.14+l*.2+rand(-.04,.04)});return a.sort(()=>Math.random()-.5)}
+function slots(){const a=[];for(let c=0;c<4;c++)for(let l=0;l<5;l++)a.push({u:.13+c*.247+rand(-.04,.04),v:.13+l*.19+rand(-.03,.03)});return a.sort(()=>Math.random()-.5)}
+/* traço próprio de alguns cômodos: índice -> [marca, aviso ao jogador] */
+const TRACOS={3:['range','Móveis rangem: abrir um chama o vulto.'],4:['arisco','Gatos ariscos: pulam uma vez. Siga o miado.'],6:['dupla','Agora são dois vultos.'],7:['raio','Relâmpagos mostram o salão. Fique atento!'],8:['poeira','Poeira: a luz alcança menos.']};
+const traco=t=>!!TRACOS[G.f]&&TRACOS[G.f][0]===t;
+/* modo Apagão (liberado depois de qualquer final): multiplicadores */
+const APAGAO={pilha:1.5,vulto:1.25,alerta:.7};
+const gasto=()=>1.3*(G.apagao?APAGAO.pilha:1);
 const DOOR={u:.5,v:-.02};
 const COLS=['#f4a259','#e8e4ef','#c9a27e','#e76f51'];
 /* cômodos com quadro de luz: índice -> fusíveis, achados em ordem (o último derruba a chave) */
@@ -76,7 +82,7 @@ function floor(i){const f=ROOMS[i],sl=slots();G.f=i;G.cats=[];G.key=false;G.door
  for(let k=0;k<f.cats-hidden;k++)G.cats.push(newCat(sl.pop(),k));
  /* gatos disfarçados: a partir da Lavanderia; nos dois últimos andares até 2 */
  const nd=i===0?0:Math.min(i>=7?2:1,G.cats.length),d0=Math.random()<.5?0:1;for(let k=0;k<nd;k++)G.cats[k].dis=['almofada','vaso'][(d0+k)%2];
- G.ghosts=[];for(let k=0;k<f.g;k++)G.ghosts.push(ghostAt());G.meow=1;G.banner=2.5;touch=null;if(nf)say('Quadro de luz: fusíveis 1 a '+nf);else if(i===1)say('Tem gato fingindo ser objeto. Olhe o rabo!');hud()}
+ G.ghosts=[];for(let k=0;k<f.g;k++)G.ghosts.push(ghostAt());G.livres=sl;G.flash=0;G.flashT=2.5;G.meow=1;G.banner=2.5;touch=null;if(TRACOS[i])say(TRACOS[i][1]);else if(nf)say('Quadro de luz: fusíveis 1 a '+nf);else if(i===1)say('Tem gato fingindo ser objeto. Olhe o rabo!');hud()}
 const newCat=(p,k)=>({u:p.u,v:p.v,hold:0,got:false,blink:rand(0,6),col:COLS[k%4]});
 function say(t){G.note=t;G.noteT=3.5}
 /* fusível fora de ordem fica de lado; quando chega a vez dele, o móvel fecha de novo. Nunca trava. */
@@ -87,6 +93,7 @@ function fuse(p){const n=+p.loot.slice(3);
  const q=G.props.find(q=>q.loot==='fus'+(n+1));tone(500+n*150,.25,'sine',.2);
  if(q.open){q.open=false;q.hold=0;say('Encaixou! O '+(n+1)+' estalou. Volte lá.')}else say('Encaixou! Agora o fusível '+(n+1)+'.')}
 function open(p){p.open=true;
+ if(traco('range'))for(const g of G.ghosts){g.tu=p.u;g.tv=p.v}
  if(p.loot.startsWith('fus'))fuse(p);
  else if(p.loot==='cat'){const c=newCat(p,G.cats.length);c.v+=.01;if(G.f===9&&!G.cats.some(q=>q.col==='#8a8f99'))c.col='#8a8f99';G.cats.push(c);say('Um gato estava escondido!');tone(600,.5,'triangle',.2,0,350)}
  else if(p.loot==='key'){G.key=true;say('Você achou a chave. Ele ouviu...');tone(1200,.3,'sine',.2)}
@@ -120,6 +127,7 @@ function ghostAt(){const e=Math.random()<.5;return{u:e?rand(0,.15):rand(.85,1),v
 const GW=360,GH=420,SUMIDO=-9;
 function moveGhost(g,tu,tv,v,dt){const dx=(tu-g.u)*GW,dy=(tv-g.v)*GH,d=Math.hypot(dx,dy);if(d<1)return d;const s=Math.min(d,v*dt);g.u+=dx/d*s/GW;g.v+=dy/d*s/GH;return d}
 function ghostStep(g,L,f,dt){
+ if(G.apagao)f={...f,v:f.v*APAGAO.vulto};
  if(g.lu!==undefined&&(g.u!==g.lu||g.v!==g.lv)){g.est='patrulha';g.t=0;if(g.fin<=0)g.fin=rand(8,12)} /* outro código reposicionou (ex.: BU) */
  g.grace-=dt;g.t-=dt;const luz=L&&g.grace<=0;
  if(g.est==='saindo'){moveGhost(g,g.u<.5?0:1,g.v,f.v*.8,dt);if(g.t<=0){g.est='sumido';g.t=rand(2.5,4);g.u=SUMIDO}}
@@ -134,7 +142,7 @@ function ghostStep(g,L,f,dt){
    else{g.al-=dt;if(g.al<=0){g.est='patrulha';g.al=0;say('Ele perdeu a luz.');tone(220,.35,'sine',.1,0,140)}}}
   else if(luz){
    if(g.est!=='alerta'){g.est='alerta';say('Ele notou a luz... apague!');tone(180,.6,'sawtooth',.16,g.u*2-1,420)}
-   g.al+=dt;if(g.al>=(G.f<2?1.2:.8)){g.est='caca';g.al=.4}}
+   g.al+=dt;if(g.al>=(G.f<2?1.2:.8)*(G.apagao?APAGAO.alerta:1)){g.est='caca';g.al=.4}}
   else{g.est='patrulha';g.al=Math.max(0,g.al-dt*.6);if(moveGhost(g,g.tu,g.tv,f.v*.55,dt)<20){g.tu=Math.random();g.tv=Math.random()}}
  }
  g.lu=g.u;g.lv=g.v}
@@ -144,7 +152,8 @@ function update(dt){
  if(G.pause)return;if(deitado()){touch=null;return}G.t+=dt;G.banner-=dt;G.noteT-=dt;
  if(G.scare>0){G.scare-=dt;if(G.scare<=0){if(G.lives<=0)return lose('Amadeu achou que a sua luz era fogo.');G.ghosts=G.ghosts.map(ghostAt);touch=null}return}
  const L=touch,f=ROOMS[G.f];
- if(L){G.bat-=dt*1.3;if(G.bat<=0){G.bat=0;return lose('A lanterna apagou.')}}
+ if(traco('raio')){G.flash-=dt;G.flashT-=dt;if(G.flashT<=0){G.flash=.6;G.flashT=rand(6,9);tone(55,1,'sawtooth',.12,0,35)}}
+ if(L){G.bat-=dt*gasto();if(G.bat<=0){G.bat=0;return lose('A lanterna apagou.')}}
  let near=1e9;
  for(const g of G.ghosts){
   ghostStep(g,L,f,dt);if(g.est==='sumido'||g.est==='voltando')continue;
@@ -155,11 +164,13 @@ function update(dt){
  G.meow-=dt;const left=G.cats.filter(c=>!c.got);
  if(G.meow<=0&&left.length){const c=left[Math.random()*left.length|0],p=P(c),close=L?clamp(1-dist(p,L)/(W+H)*2,0,1):.4;tone(rand(520,720),.55,'triangle',.05+close*.2,p.x/W*2-1,330);c.ping=1;G.meow=rand(1.4,2.6)}
  for(const c of left){c.ping=Math.max(0,(c.ping||0)-dt);
-  if(L&&dist(P(c),L)<R()*.45){c.hold+=dt;if(c.hold>=1.1){c.got=true;if(c.dis){c.pop=1;say('Não era '+(c.dis==='vaso'?'um vaso':'uma almofada')+'. Era um gato!')}tone(660,.15,'sine',.2);setTimeout(()=>tone(990,.3,'sine',.2),120);hud()}}else c.hold=Math.max(0,c.hold-dt*2)}
+  if(L&&dist(P(c),L)<R()*.45){c.hold+=dt;if(traco('arisco')&&!c.fugiu&&c.hold>=.55)fugir(c);else if(c.hold>=1.1){c.got=true;if(c.dis){c.pop=1;say('Não era '+(c.dis==='vaso'?'um vaso':'uma almofada')+'. Era um gato!')}tone(660,.15,'sine',.2);setTimeout(()=>tone(990,.3,'sine',.2),120);hud()}}else c.hold=Math.max(0,c.hold-dt*2)}
  if(L){const busy=left.some(c=>dist(P(c),L)<R()*.45);
   for(const p of G.props){if(!p.open&&!busy&&dist(P(p),L)<34){p.hold+=dt;if(p.hold>=1.2)open(p)}else p.hold=Math.max(0,p.hold-dt*2)}
   if(ready()&&dist(P(DOOR),L)<45){G.door+=dt;if(G.door>=1){return lembrar()}}else G.door=0}
 }
+/* arisco: um pulo só, sempre para um lugar vago da grade (nunca sobre outro alvo) */
+function fugir(c){c.fugiu=true;c.hold=0;const s=G.livres.pop();if(!s)return;c.u=s.u;c.v=s.v;c.ping=1;say('Arisco! Pulou. Siga o miado.');const p=P(c);tone(700,.5,'triangle',.22,p.x/W*2-1,420)}
 /* a luz fica acima do dedo para não ser coberta */
 const pos=e=>({x:e.clientX,y:e.clientY-(e.pointerType==='touch'?70:0),id:e.pointerId});
 cv.addEventListener('pointerdown',e=>{e.preventDefault();audio();if(G&&!G.pause&&!touch){touch=pos(e);try{cv.setPointerCapture(e.pointerId)}catch(_){}}});
@@ -170,7 +181,10 @@ addEventListener('contextmenu',e=>e.preventDefault());
 /* progressão: 'predio' guarda só o cômodo (compatível); tempo e capturas vão em 'predio_run' */
 const lerJSON=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
 const num=v=>typeof v==='number'&&Number.isFinite(v)&&v>=0;
-function salvar(){if(!G||G.fim)return;const f=G.prox??G.f;try{localStorage.setItem('predio',f);localStorage.setItem('predio_run',JSON.stringify({f,t:G.t,pego:G.pego,parcial:G.parcial}))}catch(e){}}
+function salvar(){if(!G||G.fim)return;const f=G.prox??G.f;try{localStorage.setItem('predio',f);localStorage.setItem('predio_run',JSON.stringify({f,t:G.t,pego:G.pego,parcial:G.parcial,ap:G.apagao}))}catch(e){}}
+/* quem já tem recorde terminou o jogo antes de o Apagão existir */
+const liberado=()=>{try{return localStorage.getItem('predio_apagao')==='1'||!!lerJSON('predio_recorde')}catch(e){return false}};
+const chaveRecorde=()=>G.apagao?'predio_recorde_apagao':'predio_recorde';
 const tempoTxt=s=>{s=Math.floor(s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 const nota=(t,n)=>n===0&&t<=360?'S':n<=1&&t<=480?'A':n<=3&&t<=720?'B':'C';
 /* conta cada captura (vida perdida) sem mexer no gameplay */
@@ -178,27 +192,27 @@ const updateBase=update;update=function(dt){const v=G.lives;updateBase(dt);if(G.
 addEventListener('pagehide',salvar);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)salvar()});
 function enter(i){floor(i);salvar();dialog(STORY[i])}
-function start(i=0){G={lives:3,bat:100,t:0,beat:0,scare:0,pause:false,f:0,pego:0,parcial:false,fim:false};if(i>0){const r=lerJSON('predio_run');if(r&&r.f===i&&num(r.t)&&num(r.pego)){G.t=r.t;G.pego=Math.floor(r.pego);G.parcial=!!r.parcial}else G.parcial=true}$('ov').style.display='none';audio();enter(i)}
+function start(i=0,ap=false){G={apagao:ap,lives:3,bat:100,t:0,beat:0,scare:0,pause:false,f:0,pego:0,parcial:false,fim:false};if(i>0){const r=lerJSON('predio_run');if(r&&r.f===i)G.apagao=!!r.ap;if(r&&r.f===i&&num(r.t)&&num(r.pego)){G.t=r.t;G.pego=Math.floor(r.pego);G.parcial=!!r.parcial}else G.parcial=true}$('ov').style.display='none';audio();enter(i)}
 function lose(why){const i=G.f;G.pause=true;touch=null;salvar();panel(`<div style="font-size:56px">👻</div><h1>${G.bat<=0?'Ficou no escuro':'Te pegaram'}</h1><p>${why}</p><p>Você volta ao começo deste cômodo.</p><button id="a">Tentar de novo</button>`);$('a').onclick=()=>{$('ov').style.display='none';G.lives=3;G.scare=0;G.pause=false;floor(i)}}
 function textoDesafio(t){const n=nota(G.t,G.pego);
- let txt=`Prédio Assombrado. ${t}.`+(G.parcial?'':` Nota ${n} em ${tempoTxt(G.t)}.`)+(!G.parcial&&n==='S'?' Consegue S também?':' Consegue S?');
+ let txt=`Prédio Assombrado${G.apagao?' (modo Apagão)':''}. ${t}.`+(G.parcial?'':` Nota ${n} em ${tempoTxt(G.t)}.`)+(!G.parcial&&n==='S'?' Consegue S também?':' Consegue S?');
  if(/^https?:/.test(location.protocol))txt+=' '+location.href;
  return txt}
 function copiar(txt,b){(navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>b.textContent='Copiado!').catch(()=>b.textContent=txt)}
 /* compartilha pelo celular; se não der (ou não existir), copia. Cancelar não copia. */
 function desafiar(txt,b){if(!navigator.share)return copiar(txt,b);
  try{navigator.share({text:txt}).catch(e=>{if(!e||e.name!=='AbortError')copiar(txt,b)})}catch(e){copiar(txt,b)}}
-function ending(e,t,d){G.pause=true;G.fim=true;try{localStorage.removeItem('predio');localStorage.removeItem('predio_run')}catch(_){}
+function ending(e,t,d){G.pause=true;G.fim=true;try{localStorage.removeItem('predio');localStorage.removeItem('predio_run');localStorage.setItem('predio_apagao','1')}catch(_){}
  const tm=tempoTxt(G.t),vezes=G.pego===1?'1 vez':G.pego+' vezes';
  /* nota e recorde são calculados uma vez só: rever finais não mexe neles */
- if(!G.linha){let rec=lerJSON('predio_recorde');if(!num(rec)||!rec)rec=0;
+ if(!G.linha){let rec=lerJSON(chaveRecorde());if(!num(rec)||!rec)rec=0;
   /* partida retomada de um save sem dados não vale nota nem recorde */
   G.linha='Partida retomada de um save antigo: sem nota nem recorde.';
-  if(!G.parcial){const novo=!rec||G.t<rec;if(novo){rec=G.t;try{localStorage.setItem('predio_recorde',JSON.stringify(rec))}catch(_){}}
-   G.linha=`Nota <b>${nota(G.t,G.pego)}</b> · ${novo?'Novo recorde!':'Recorde: '+tempoTxt(rec)}`}}
+  if(!G.parcial){const novo=!rec||G.t<rec;if(novo){rec=G.t;try{localStorage.setItem(chaveRecorde(),JSON.stringify(rec))}catch(_){}}
+   G.linha=`Nota <b>${nota(G.t,G.pego)}</b> · ${novo?'Novo recorde':'Recorde'}${G.apagao?' no Apagão':''}${novo?'!':': '+tempoTxt(rec)}`}}
  const txt=textoDesafio(t);
- panel(`<div style="font-size:56px">${e}</div><h1>${t}</h1><p>${d}</p><p>Tempo${G.parcial?' (parcial)':''}: <b>${tm}</b> · Pego ${vezes}</p><p>${G.linha}</p><p>Existem 3 finais.</p><button id="a">Jogar de novo</button><button class="sec" id="v">Ver os outros finais</button><button class="sec" id="b">Desafiar um amigo</button>`);
- $('a').onclick=()=>start(0);$('v').onclick=()=>{$('ov').style.display='none';finale()};$('b').onclick=()=>desafiar(txt,$('b'))}
+ panel(`<div style="font-size:56px">${e}</div><h1>${t}</h1><p>${d}</p><p>Tempo${G.parcial?' (parcial)':''}: <b>${tm}</b> · Pego ${vezes}</p><p>${G.linha}</p><p>Existem 3 finais.</p>${G.apagao?'':'<p>🌑 Modo <b>Apagão</b> liberado: pilha e vulto mais duros.</p>'}<button id="a">Jogar de novo</button>${G.apagao?'':'<button class="sec" id="ap">Jogar no Apagão</button>'}<button class="sec" id="v">Ver os outros finais</button><button class="sec" id="b">Desafiar um amigo</button>`);
+ const ap=G.apagao;$('a').onclick=()=>start(0,ap);if(!ap)$('ap').onclick=()=>start(0,true);$('v').onclick=()=>{$('ov').style.display='none';finale()};$('b').onclick=()=>desafiar(txt,$('b'))}
 /* retratos: [cor, desenho] por personagem; nomes novos ganham cor própria */
 function face(w){const svg=(c,d)=>[c,`<svg class="face" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="23" fill="#2a2144" stroke="${c}" stroke-width="2"/>${d}</svg>`];
  const eyes='<circle cx="19" cy="25" r="2" fill="#221"/><circle cx="29" cy="25" r="2" fill="#221"/>';
@@ -222,7 +236,7 @@ function dialog(lines,done,choices){const d=$('dlg'),box=d.firstChild;let i=0,fu
   typer=setInterval(()=>{n+=1;paint();if(n>=t.length)full()},26);
   d.onclick=e=>{if(full&&!e.target.closest('button'))full()}};
  show()}
-function hud(){const f=ROOMS[G.f];$('fl').textContent='Cômodo '+(G.f+1)+'/'+ROOMS.length;$('cats').textContent='🐱 '+G.cats.filter(c=>c.got).length+'/'+f.cats+(G.key?' 🔑':'');$('lv').textContent='❤️'.repeat(Math.max(0,G.lives))}
+function hud(){const f=ROOMS[G.f];$('fl').textContent=(G.apagao?'🌑 ':'')+'Cômodo '+(G.f+1)+'/'+ROOMS.length;$('cats').textContent='🐱 '+G.cats.filter(c=>c.got).length+'/'+f.cats+(G.key?' 🔑':'');$('lv').textContent='❤️'.repeat(Math.max(0,G.lives))}
 function audio(){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(!document.hidden)ac.resume()}catch(e){}amb()}
 function tone(f,d,type,vol,pan=0,to){if(!sound||!ac||document.hidden)return;const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(to){o.frequency.linearRampToValueAtTime(f*1.5,t+d*.3);o.frequency.exponentialRampToValueAtTime(to,t+d)}g.gain.setValueAtTime(.001,t);g.gain.linearRampToValueAtTime(vol,t+.03);g.gain.exponentialRampToValueAtTime(.001,t+d);let n=g;if(ac.createStereoPanner){n=ac.createStereoPanner();n.pan.value=clamp(pan,-1,1);g.connect(n)}o.connect(g);n.connect(ac.destination);o.onended=()=>{o.disconnect();g.disconnect();n.disconnect()};o.start(t);o.stop(t+d)}
 /* trilha: um único conjunto de osciladores (zumbido desafinado + vento grave) e notas soltas */
@@ -266,7 +280,9 @@ function door(){const{x:a,y:b}=P(DOOR);x.fillStyle=ready()?'#c98b4a':'#4a3626';x
 function ghost(a,b,s,al){x.save();x.translate(a,b+Math.sin(G.t*3)*4);x.scale(s,s);x.globalAlpha=al;x.fillStyle='#cfe9ff';x.beginPath();x.arc(0,-6,24,3.14,0);x.lineTo(24,28);for(let i=0;i<4;i++)x.quadraticCurveTo(18-i*12,16,12-i*12,28);x.closePath();x.fill();ell(-9,-8,5,8,'#10121f');ell(9,-8,5,8,'#10121f');ell(0,10,7,10,'#10121f');x.restore()}
 function draw(){
  x.fillStyle='#06050b';x.fillRect(0,0,W,H);if(!G)return;if(deitado()){x.fillStyle='#c9a6ff';x.textAlign='center';x.font='700 20px system-ui';x.fillText('Vire o celular para jogar em pé 📱',W/2,H/2,W-24);return}const L=touch;
- if(L&&G.scare<=0){const r=R()*(G.bat<20&&Math.random()<.15?.55:1);
+ /* relâmpago: o cômodo aparece inteiro e some devagar */
+ if(G.flash>0&&G.scare<=0){door();G.props.forEach(prop);G.cats.forEach(c=>{if(!c.got)(c.dis?disfarce:cat)(c)});x.fillStyle=`rgba(6,5,11,${1-Math.min(1,G.flash/.6)*.75})`;x.fillRect(0,0,W,H)}
+ if(L&&G.scare<=0){const r=R()*(traco('poeira')?.78:1)*(G.bat<20&&Math.random()<.15?.55:1);
   x.save();x.beginPath();x.arc(L.x,L.y,r,0,7);x.clip();x.fillStyle='#3b3052';x.fillRect(0,0,W,H);
   x.strokeStyle='#463a60';x.lineWidth=2;for(let i=0;i<W;i+=34){x.beginPath();x.moveTo(i,0);x.lineTo(i,H);x.stroke()}
   door();G.props.forEach(prop);G.cats.forEach(c=>{if(!c.got)(c.dis?disfarce:cat)(c);else if(c.pop>0)cat({...c,v:c.v-Math.sin(c.pop*3.14)*.06,hold:0})});G.ghosts.forEach(g=>{const p=P(g);ghost(p.x,p.y,1,.9)});
@@ -275,7 +291,7 @@ function draw(){
   /* pistas no escuro: olhos que piscam e ondas de miado */
   for(const c of G.cats){if(c.got)continue;const{x:a,y:b}=P(c);if(!L&&!c.dis&&(G.t+c.blink)%6<.35){ell(a-5,b-7,2.5,2.5,'#ffe66b');ell(a+5,b-7,2.5,2.5,'#ffe66b')}
    if(c.ping>0){x.strokeStyle=`rgba(201,166,255,${c.ping*.5})`;x.lineWidth=2;x.beginPath();x.arc(a,b,(1-c.ping)*60+8,0,7);x.stroke()}}
-  if(G.banner>0){x.globalAlpha=Math.min(1,G.banner);x.fillStyle='#c9a6ff';x.textAlign='center';x.font='800 30px system-ui';x.fillText(ROOMS[G.f].n,W/2,H*.3,W-24);x.font='600 16px system-ui';x.fillText('Ache '+ROOMS[G.f].cats+' gatos e a chave',W/2,H*.3+28);x.fillText(ROOMS[G.f].fl,W/2,H*.3-34);x.globalAlpha=1}
+  if(G.banner>0){x.globalAlpha=Math.min(1,G.banner);x.fillStyle='#c9a6ff';x.textAlign='center';x.font='800 30px system-ui';x.fillText(ROOMS[G.f].n,W/2,H*.3,W-24);x.font='600 16px system-ui';x.fillText('Ache '+ROOMS[G.f].cats+' gatos e a chave',W/2,H*.3+28);x.fillText(ROOMS[G.f].fl+(G.apagao?' · APAGÃO':''),W/2,H*.3-34);x.globalAlpha=1}
   if(G.nf){const bw=44,w=Math.max(170,G.nf*bw+16),px=W/2-w/2,py=H-116;x.fillStyle='#1c1630ee';x.fillRect(px,py,w,58);x.strokeStyle='#ffd36b';x.lineWidth=2;x.strokeRect(px,py,w,58);x.textAlign='center';x.fillStyle='#ffd36b';x.font='700 12px system-ui';x.fillText(G.fus===G.nf?'LUZ LIGADA':'QUADRO DE LUZ',W/2,py+15);
    for(let k=0;k<G.nf;k++){const bx=W/2-G.nf*bw/2+k*bw+5,lit=k<G.fus;x.fillStyle=lit?'#6fe3a5':'#3b3052';x.fillRect(bx,py+22,34,28);x.fillStyle=lit?'#0c2b1c':'#c9bfe6';x.font='800 16px system-ui';x.fillText(k+1,bx+17,py+42)}
    for(const p of G.props){if(!p.loot.startsWith('fus'))continue;const n=+p.loot.slice(3),q=P(p),volta=!p.open&&n===G.fus+1&&p.visto;if(p.open)p.visto=true;if((p.open&&n>G.fus)||volta){x.globalAlpha=volta?.6+.4*Math.sin(G.t*6):1;x.fillStyle='#ffd36b';x.font='800 18px system-ui';x.fillText('⚡'+n,q.x,q.y-32);x.globalAlpha=1}}}
@@ -355,10 +371,10 @@ const salvo=()=>{let n=0;try{n=+localStorage.getItem('predio')||0}catch(e){}retu
 /* o painel escondido é esvaziado, para não sobrar botão com id repetido */
 function tela(id,h){$(id==='ov'?'pz':'ov').firstChild.innerHTML='';$(id).style.display='flex';$(id).firstChild.innerHTML=h}
 function comoJogar(id,voltar){tela(id,`<h1>Como jogar</h1><p>Toque e arraste: a luz aparece acima do dedo.</p><p>Segure a luz nos gatos e móveis até o anel fechar.</p><p>Ache os gatos e a chave, depois ilumine a porta.</p><p><b>O fantasma segue a luz.</b> Tire o dedo para apagar.</p><p>A pilha gasta com a luz acesa.</p><button id="volta">Voltar</button>`);$('volta').onclick=voltar}
-function menu(){const n=salvo();
- tela('ov',`<div style="font-size:56px">🏚️🔦</div><h1>Prédio Assombrado</h1><p>Ache os gatos no escuro, pegue a chave e saia pela porta.</p><p><b>O fantasma segue a luz.</b></p><p>🎧 Jogue com fone.</p>${n?`<button id="k">Continuar: ${ROOMS[n].n}</button><button class="sec" id="a">Recomeçar</button>`:'<button id="a">Começar</button>'}<button class="sec" id="como">Como jogar</button>`);
- $('a').onclick=n?confirmar:()=>start(0);if(n)$('k').onclick=()=>start(n);$('como').onclick=()=>comoJogar('ov',menu)}
-function confirmar(){tela('ov',`<h1>Recomeçar?</h1><p>O progresso salvo será apagado e o jogo volta à Portaria.</p><button id="volta">Voltar</button><button class="sec" id="sim">Sim, recomeçar</button>`);$('volta').onclick=menu;$('sim').onclick=()=>start(0)}
+function menu(){const n=salvo(),r=lerJSON('predio_run'),ap=!!(n&&r&&r.f===n&&r.ap);
+ tela('ov',`<div style="font-size:56px">🏚️🔦</div><h1>Prédio Assombrado</h1><p>Ache os gatos no escuro, pegue a chave e saia pela porta.</p><p><b>O fantasma segue a luz.</b></p><p>🎧 Jogue com fone.</p>${n?`<button id="k">Continuar: ${ROOMS[n].n}${ap?' (Apagão)':''}</button><button class="sec" id="a">Recomeçar</button>`:'<button id="a">Começar</button>'}${liberado()?'<button class="sec" id="apg">🌑 Modo Apagão</button>':''}<button class="sec" id="como">Como jogar</button>`);
+ $('a').onclick=n?()=>confirmar():()=>start(0);if(liberado())$('apg').onclick=n?()=>confirmar(true):()=>start(0,true);if(n)$('k').onclick=()=>start(n);$('como').onclick=()=>comoJogar('ov',menu)}
+function confirmar(apag){tela('ov',`<h1>Recomeçar?</h1><p>O progresso salvo será apagado e o jogo volta à Portaria${apag?', no modo Apagão: pilha gasta mais e o vulto é mais rápido':''}.</p><button id="volta">Voltar</button><button class="sec" id="sim">Sim, recomeçar</button>`);$('volta').onclick=menu;$('sim').onclick=()=>start(0,apag)}
 function fecharPausa(){$('pz').style.display='none';$('pz').firstChild.innerHTML=''}
 function telaPausa(){tela('pz',`<h1>Pausa</h1><button id="cont">Continuar</button><button class="sec" id="como">Como jogar</button><button class="sec" id="snd" aria-pressed="${sound}">${sound?'🔊 Som: ligado':'🔇 Som: desligado'}</button><button class="sec" id="sair">Menu</button>`);
  $('cont').onclick=()=>{fecharPausa();G.pause=false};$('como').onclick=()=>comoJogar('pz',telaPausa);$('snd').onclick=()=>{alternarSom();telaPausa()};
