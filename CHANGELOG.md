@@ -1,5 +1,10 @@
 # Versões
 
+## v1.4 — 29/12/2026
+- Botão de pausa (continuar, como jogar, som, menu).
+- Tutorial na Portaria; "Continuar" em primeiro no menu, e "Recomeçar" pede confirmação.
+- Avisos legíveis, "Cômodo X/10", pilha fraca; título na cena "a cor volta".
+
 ## v1.3 — 29/12/2026
 - Roteiro revisado e 3º final (sininho opcional no último cômodo).
 - Progresso e som mais confiáveis; áudio destravado no toque (iPhone, não testado em aparelho).

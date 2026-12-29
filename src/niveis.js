@@ -5,7 +5,7 @@ const DOOR={u:.5,v:-.02};
 const COLS=['#f4a259','#e8e4ef','#c9a27e','#e76f51'];
 /* cômodos com quadro de luz: índice -> fusíveis, achados em ordem (o último derruba a chave) */
 const QUADRO={2:3,5:3,8:4};
-function floor(i){const f=ROOMS[i],sl=slots();G.f=i;G.cats=[];G.key=false;G.door=0;G.note='';G.sino=false;G.prox=null;G.noteT=0;G.bat=100;
+function floor(i){const f=ROOMS[i],sl=slots();G.f=i;G.cats=[];G.key=false;G.door=0;G.note='';G.sino=false;G.prox=null;G.noteT=0;G.bat=100;G.tut=0;
  const hidden=Math.ceil(f.cats/2),loot=[];for(let k=0;k<hidden;k++)loot.push('cat');const nf=QUADRO[i]||0;G.fus=0;G.nf=nf;if(nf){for(let k=1;k<=nf;k++)loot.push('fus'+k);loot.push('bat','bat')}else loot.push('key','bat');if(i>1)loot.push('boo');if(i>5)loot.push('bat','boo');if(i===9)loot.push('sino');while(loot.length<f.props)loot.push('none');
  G.props=loot.map(l=>({...sl.pop(),loot:l,hold:0,open:false,t:Math.random()*5|0,s:rand(.9,1.2)}));
  for(let k=0;k<f.cats-hidden;k++)G.cats.push(newCat(sl.pop(),k));
@@ -13,7 +13,7 @@ function floor(i){const f=ROOMS[i],sl=slots();G.f=i;G.cats=[];G.key=false;G.door
  const nd=i===0?0:Math.min(i>=7?2:1,G.cats.length),d0=Math.random()<.5?0:1;for(let k=0;k<nd;k++)G.cats[k].dis=['almofada','vaso'][(d0+k)%2];
  G.ghosts=[];for(let k=0;k<f.g;k++)G.ghosts.push(ghostAt());G.meow=1;G.banner=2.5;touch=null;if(nf)say('Quadro de luz: fusíveis 1 a '+nf);else if(i===1)say('Tem gato fingindo ser objeto. Olhe o rabo!');hud()}
 const newCat=(p,k)=>({u:p.u,v:p.v,hold:0,got:false,blink:rand(0,6),col:COLS[k%4]});
-function say(t){G.note=t;G.noteT=2.2}
+function say(t){G.note=t;G.noteT=3.5}
 /* fusível fora de ordem fica de lado; quando chega a vez dele, o móvel fecha de novo. Nunca trava. */
 function fuse(p){const n=+p.loot.slice(3);
  if(n!==G.fus+1){say('Fusível '+n+'. Antes vem o '+(G.fus+1)+'.');tone(180,.3,'square',.12);return}

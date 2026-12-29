@@ -21,7 +21,7 @@ function dialog(lines,done,choices){const d=$('dlg'),box=d.firstChild;let i=0,fu
   typer=setInterval(()=>{n+=1;paint();if(n>=t.length)full()},26);
   d.onclick=e=>{if(full&&!e.target.closest('button'))full()}};
  show()}
-function hud(){const f=ROOMS[G.f];$('fl').textContent=f.fl;$('cats').textContent='🐱 '+G.cats.filter(c=>c.got).length+'/'+f.cats+(G.key?' 🔑':'');$('lv').textContent='❤️'.repeat(Math.max(0,G.lives))}
+function hud(){const f=ROOMS[G.f];$('fl').textContent='Cômodo '+(G.f+1)+'/'+ROOMS.length;$('cats').textContent='🐱 '+G.cats.filter(c=>c.got).length+'/'+f.cats+(G.key?' 🔑':'');$('lv').textContent='❤️'.repeat(Math.max(0,G.lives))}
 function audio(){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(!document.hidden)ac.resume()}catch(e){}amb()}
 function tone(f,d,type,vol,pan=0,to){if(!sound||!ac||document.hidden)return;const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(to){o.frequency.linearRampToValueAtTime(f*1.5,t+d*.3);o.frequency.exponentialRampToValueAtTime(to,t+d)}g.gain.setValueAtTime(.001,t);g.gain.linearRampToValueAtTime(vol,t+.03);g.gain.exponentialRampToValueAtTime(.001,t+d);let n=g;if(ac.createStereoPanner){n=ac.createStereoPanner();n.pan.value=clamp(pan,-1,1);g.connect(n)}o.connect(g);n.connect(ac.destination);o.onended=()=>{o.disconnect();g.disconnect();n.disconnect()};o.start(t);o.stop(t+d)}
 /* trilha: um único conjunto de osciladores (zumbido desafinado + vento grave) e notas soltas */
@@ -74,19 +74,33 @@ function draw(){
   /* pistas no escuro: olhos que piscam e ondas de miado */
   for(const c of G.cats){if(c.got)continue;const{x:a,y:b}=P(c);if(!L&&!c.dis&&(G.t+c.blink)%6<.35){ell(a-5,b-7,2.5,2.5,'#ffe66b');ell(a+5,b-7,2.5,2.5,'#ffe66b')}
    if(c.ping>0){x.strokeStyle=`rgba(201,166,255,${c.ping*.5})`;x.lineWidth=2;x.beginPath();x.arc(a,b,(1-c.ping)*60+8,0,7);x.stroke()}}
-  if(!L){x.fillStyle='#8f84ad';x.textAlign='center';x.font='600 15px system-ui';x.fillText('Lanterna apagada. Toque e arraste.',W/2,G.nf?H-132:H-70,W-24)}
-  if(G.banner>0){x.globalAlpha=Math.min(1,G.banner);x.fillStyle='#c9a6ff';x.textAlign='center';x.font='800 30px system-ui';x.fillText(ROOMS[G.f].n,W/2,H*.3,W-24);x.font='600 16px system-ui';x.fillText('Ache '+ROOMS[G.f].cats+' gatos e a chave',W/2,H*.3+28);x.globalAlpha=1}
+  if(G.banner>0){x.globalAlpha=Math.min(1,G.banner);x.fillStyle='#c9a6ff';x.textAlign='center';x.font='800 30px system-ui';x.fillText(ROOMS[G.f].n,W/2,H*.3,W-24);x.font='600 16px system-ui';x.fillText('Ache '+ROOMS[G.f].cats+' gatos e a chave',W/2,H*.3+28);x.fillText(ROOMS[G.f].fl,W/2,H*.3-34);x.globalAlpha=1}
   if(G.nf){const bw=44,w=Math.max(170,G.nf*bw+16),px=W/2-w/2,py=H-116;x.fillStyle='#1c1630ee';x.fillRect(px,py,w,58);x.strokeStyle='#ffd36b';x.lineWidth=2;x.strokeRect(px,py,w,58);x.textAlign='center';x.fillStyle='#ffd36b';x.font='700 12px system-ui';x.fillText(G.fus===G.nf?'LUZ LIGADA':'QUADRO DE LUZ',W/2,py+15);
    for(let k=0;k<G.nf;k++){const bx=W/2-G.nf*bw/2+k*bw+5,lit=k<G.fus;x.fillStyle=lit?'#6fe3a5':'#3b3052';x.fillRect(bx,py+22,34,28);x.fillStyle=lit?'#0c2b1c':'#c9bfe6';x.font='800 16px system-ui';x.fillText(k+1,bx+17,py+42)}
    for(const p of G.props){if(!p.loot.startsWith('fus'))continue;const n=+p.loot.slice(3),q=P(p),volta=!p.open&&n===G.fus+1&&p.visto;if(p.open)p.visto=true;if((p.open&&n>G.fus)||volta){x.globalAlpha=volta?.6+.4*Math.sin(G.t*6):1;x.fillStyle='#ffd36b';x.font='800 18px system-ui';x.fillText('⚡'+n,q.x,q.y-32);x.globalAlpha=1}}}
-  const tip=ready()?'Ilumine a porta, lá em cima, para sair.':G.noteT>0?G.note:'';if(tip){x.fillStyle='#ffd36b';x.textAlign='center';x.font='700 16px system-ui';x.fillText(tip,W/2,H-44,W-90)}
+  rodape()
  }else{x.fillStyle=Math.random()<.5?'#3a0614':'#06050b';x.fillRect(0,0,W,H);ghost(W/2+rand(-10,10),H/2+rand(-10,10),Math.min(W,H)/70*(1.6-G.scare*.4),1)}
  $('bat').firstChild.style.width=G.bat+'%';$('bat').firstChild.style.background=G.bat<20?'#ff5d73':'#ffd36b';
+ $('fraca').style.display=G.bat<20?'block':'none';
 }
+/* quebra em linhas que cabem na largura, sem espremer a letra */
+function linhas(t,max){const out=[''];for(const w of t.split(' ')){const k=out.length-1,n=out[k]?out[k]+' '+w:w;if(out[k]&&x.measureText(n).width>max)out.push(w);else out[k]=n}return out}
+function aviso(t,base,cor){x.textAlign='center';x.fillStyle=cor;const l=linhas(t,W-24);l.forEach((s,k)=>x.fillText(s,W/2,base-(l.length-1-k)*20))}
+/* tutorial da Portaria: uma frase por etapa. G.tut: 0 sem alerta ainda, 1 no primeiro alerta, 2 já passou */
+function tutorial(){if(G.f!==0)return{};
+ const alerta=!!touch&&G.ghosts.some(g=>g.est==='alerta'||g.est==='caca');
+ if(alerta&&G.tut<2){G.tut=1;return{urgente:'Solte o dedo agora!'}}
+ if(G.tut===1)G.tut=2;
+ if(ready())return{dica:'Ilumine a porta'};
+ if(G.cats.some(c=>c.got)||G.props.some(p=>p.open))return{};
+ return{dica:touch?'Segure a luz até o anel fechar':'Toque e arraste: a luz aparece acima do dedo'}}
+/* o rodapé mostra uma frase por vez, abaixo do quadro de luz; o alerta urgente vai no alto, longe do dedo */
+function rodape(){const t=tutorial();x.font='700 16px system-ui';
+ if(t.urgente){x.font='800 22px system-ui';x.fillStyle='#1c1630ee';const y=Math.max(134,H*.22);x.fillRect(12,y-28,W-24,42);x.textAlign='center';aviso(t.urgente,y,'#ff8d9d');return}
+ const tip=t.dica||(ready()?'Ilumine a porta, lá em cima, para sair.':G.noteT>0?G.note:'');
+ if(tip)aviso(tip,H-18,'#ffd36b');else if(!touch)aviso('Lanterna apagada. Toque e arraste.',H-18,'#8f84ad')}
 function panel(h){$('ov').style.display='flex';$('ov').firstChild.innerHTML=h}
-$('snd').setAttribute('aria-label','Som');
 try{sound=localStorage.getItem('predio_som')!=='0'}catch(e){}
-$('snd').textContent=sound?'🔊':'🔇';
-$('snd').onclick=()=>{sound=!sound;$('snd').textContent=sound?'🔊':'🔇';try{localStorage.setItem('predio_som',sound?'1':'0')}catch(e){}if(sound)audio();else amb()};
+function alternarSom(){sound=!sound;try{localStorage.setItem('predio_som',sound?'1':'0')}catch(e){}if(sound)audio();else amb()}
 /* iPhone só libera o áudio em alguns gestos: touchend e click também destravam */
 ['touchend','click'].forEach(n=>document.addEventListener(n,audio,true));

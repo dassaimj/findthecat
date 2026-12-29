@@ -24,6 +24,7 @@ with sync_playwright() as p:
       ev('pointerdown',1,100);ev('pointerdown',2,250);ev('pointerup',2,250);const r=!!touch&&touch.x===100;ev('pointerup',1,100);return r}""")
     ok('segundo dedo nao apaga a lanterna',two)
     ok('trocar de app apaga a lanterna',g.evaluate("()=>{touch={x:1,y:1,id:1};Object.defineProperty(document,'hidden',{value:true,configurable:true});document.dispatchEvent(new Event('visibilitychange'));return touch===null}"))
+    ok('trocar de app abre a pausa',g.is_visible('#cont') and g.evaluate("G.pause"));g.click('#cont')
     g.evaluate("()=>{floor(3);G.lives=1;G.scare=.01;G.lives=0;update(.05)}");g.click('#a')
     ok('ser pego volta ao comodo com 3 vidas',g.evaluate("()=>G.f===3&&G.lives===3&&!G.pause&&G.bat===100"))
     g.evaluate("localStorage.setItem('predio','3')");g.reload();g.click('#k');ok('continuar retoma o save',g.evaluate("()=>G.f===3"))
@@ -52,8 +53,8 @@ with sync_playwright() as p:
         g.evaluate(f"()=>{{floor({i});$('dlg').style.display='none';G.sino=true;lembrar()}}");g.reload()
         sv=g.evaluate("()=>[+localStorage.getItem('predio'),JSON.parse(localStorage.getItem('predio_run')).f]")
         g.click('#k');ok(f'fechar na lembranca do comodo {i+1} retoma no {esp+1}',sv==[esp,esp] and g.evaluate(f"()=>G.f==={esp}&&G.sino===false&&!G.parcial"),str(sv))
-    g.click('#sk');g.click('#snd');g.reload()
-    ok('mudo fica guardado',g.evaluate("()=>localStorage.getItem('predio_som')==='0'&&!sound&&$('snd').textContent==='🔇'"))
+    g.click('#sk');g.click('#pa');g.click('#snd');g.reload()
+    ok('mudo fica guardado',g.evaluate("()=>localStorage.getItem('predio_som')==='0'&&!sound"))
     g.evaluate("localStorage.clear()");g.reload()
     for ev in ('touchend','click'):
         ok(f'{ev} destrava o audio',g.evaluate(f"()=>{{ac=undefined;document.dispatchEvent(new Event('{ev}'));return !!ac}}"))
@@ -82,8 +83,13 @@ with sync_playwright() as p:
     g.click('#nx');ok('sem sininho so ha 2 escolhas',g.locator('#dlg .big').count()==2)
     ok('sem erros nos novos testes',not errs,str(errs));errs.clear()
     # bateria: bot visita gatos e moveis em ordem aleatoria (180 px/s e 0,5 s de pausa por alvo)
-    g.click('#snd') if g.evaluate("!sound") else None
-    g.goto(URL);g.click('#a');g.click('#sk')
+    g.goto('http://predio.test/');g.evaluate("localStorage.clear()");g.reload();g.click('#a');g.click('#sk')
+    g.click('#pa');ok('botao de pausa para o jogo',g.evaluate("G.pause&&!touch") and g.is_visible('#sair'))
+    g.click('#como');g.click('#volta');g.click('#sair');ok('menu pela pausa, com como jogar',g.is_visible('#a') and g.is_visible('#como') and not g.is_visible('#pz'))
+    g.evaluate("G=null;localStorage.setItem('predio','3')");g.reload()
+    ok('com save, continuar vem primeiro e amarelo',g.evaluate("(()=>{const k=document.querySelector('#ov button');return k.id==='k'&&k.className===''&&$('a').className==='sec'})()"))
+    g.click('#a');ok('recomecar pede confirmacao',g.is_visible('#sim') and g.evaluate("localStorage.getItem('predio')")=='3')
+    g.click('#volta');g.click('#a');g.click('#sim');g.click('#sk');ok('confirmado, volta a Portaria',g.evaluate("G.f===0"))
     r=g.evaluate(r"""([vel,pausa,N])=>{sound=false;const out=[];
  for(let i=0;i<ROOMS.length;i++){let ok=0,soma=0;
   for(let n=0;n<N;n++){G.pause=false;G.scare=0;floor(i);const pos={x:W/2,y:H/2};let alvo=null,espera=0;

@@ -26,15 +26,19 @@ function lembrar(){const i=G.f,jogo=G;G.pause=true;touch=null;rev={g:G,t0:perfor
  const m=$('mem'),b=$('seg');m.querySelector('p').textContent=LEMBRANCAS[i];m.style.display='flex';b.style.visibility='hidden';
  setTimeout(()=>b.style.visibility='visible',1200);
  b.onclick=()=>{if(G!==jogo||!rev)return;rev=null;m.style.display='none';G.pause=false;i===ROOMS.length-1?finale():enter(i+1)}}
-function drawRev(){const k=clamp((performance.now()-rev.t0)/1800,0,1),alt=$('mem').offsetHeight||150,s=clamp((H-alt)/(H-70),.6,1),parede=PAREDES[G.f];
+/* título fixo na cena, para quem gravar um vídeo curto saber de onde é */
+function titulo(){const t='Prédio Assombrado · '+ROOMS[G.f].n;x.font='800 20px system-ui';const tam=Math.min(20,Math.floor(20*(W-40)/x.measureText(t).width));x.font=`800 ${tam}px system-ui`;
+ const w=x.measureText(t).width+20;x.fillStyle='#06050be6';x.fillRect((W-w)/2,10,w,34);x.fillStyle='#ffd36b';x.textAlign='center';x.fillText(t,W/2,27+tam*.35)}
+function drawRev(){const k=clamp((performance.now()-rev.t0)/1800,0,1),alt=$('mem').offsetHeight||150,topo=48,s=clamp((H-alt-topo)/(H-70),.55,1),parede=PAREDES[G.f];
  x.fillStyle=parede;x.fillRect(0,0,W,H);
- x.save();x.translate(W*(1-s)/2,0);x.scale(s,s);
+ x.save();x.translate(W*(1-s)/2,topo);x.scale(s,s);
  x.fillStyle='#ffffff33';for(let i=-34;i<W+34;i+=34)x.fillRect(i,0,12,H);
  door();G.props.forEach(p=>prop({...p,open:false,hold:0}));G.cats.forEach(c=>cat({...c,hold:0}));
  x.restore();
  /* fora do círculo que cresce a partir da porta, tudo continua cinza e escuro */
- const cx=W/2,cy=P(DOOR).y*s,r=k*k*(3-2*k)*Math.hypot(W,H);
+ const cx=W/2,cy=topo+P(DOOR).y*s,r=k*k*(3-2*k)*Math.hypot(W,H);
  x.save();x.beginPath();x.rect(0,0,W,H);x.arc(cx,cy,r,0,7);x.clip('evenodd');
  x.globalCompositeOperation='saturation';x.fillStyle='#777';x.fillRect(0,0,W,H);
- x.globalCompositeOperation='source-over';x.fillStyle='#06050bb0';x.fillRect(0,0,W,H);x.restore()}
-const drawBase=draw;draw=function(){if(rev&&rev.g===G)drawRev();else drawBase()};
+ x.globalCompositeOperation='source-over';x.fillStyle='#06050bb0';x.fillRect(0,0,W,H);x.restore();titulo()}
+const drawBase=draw;draw=function(){const cena=!!rev&&rev.g===G;document.body.classList.toggle('rev',cena);
+ $('pa').style.display=G&&!G.pause&&!G.fim?'block':'none';if(cena)drawRev();else drawBase()};
