@@ -26,4 +26,12 @@ with sync_playwright() as p:
     g.evaluate("()=>{floor(3);G.lives=1;G.scare=.01;G.lives=0;update(.05)}");g.click('#a')
     ok('ser pego volta ao comodo com 3 vidas',g.evaluate("()=>G.f===3&&G.lives===3&&!G.pause&&G.bat===100"))
     g.evaluate("localStorage.setItem('predio','3')");g.reload();g.click('#k');ok('continuar retoma o save',g.evaluate("()=>G.f===3"))
-    ok('fluxo sem erros',not errs,str(errs));b.close()
+    ok('fluxo sem erros',not errs,str(errs));errs.clear()
+    r=g.evaluate("""()=>{const perm=a=>a.length<2?[a]:a.flatMap((v,i)=>perm([...a.slice(0,i),...a.slice(i+1)]).map(q=>[v,...q]));let bad=[];
+      for(const i of[2,5,8])for(const o of perm([...Array(QUADRO[i])].map((_,k)=>k+1))){floor(i);const ids={};G.props.forEach(p=>{if(p.loot.startsWith('fus'))ids[+p.loot.slice(3)]=p});
+        for(let v=0;v<5;v++)for(const n of o){const p=ids[n];if(!p.open)open(p)}if(!G.key)bad.push(i+':'+o)}return bad}""")
+    ok('fusiveis em qualquer ordem soltam a chave',not r,str(r))
+    r=g.evaluate("""()=>{floor(6);$('dlg').style.display='none';G.pause=false;const q=G.ghosts[0];q.fin=0;touch=null;let s=new Set();for(let n=0;n<200;n++){update(.05);s.add(q.est)}
+      const volta=q.est==='patrulha'&&q.u>=0;q.fin=0;update(.05);for(let n=0;n<30;n++)update(.05);q.u=.5;q.v=.5;update(.05);return[volta,q.est,[...s].length]}""")
+    ok('fantasma some e volta; BU com ele fora nao o manda embora de novo',r[0] and r[1]=='patrulha',str(r))
+    ok('sem erros nos extras',not errs,str(errs));b.close()

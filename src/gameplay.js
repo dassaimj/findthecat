@@ -6,7 +6,7 @@ function ghostAt(){const e=Math.random()<.5;return{u:e?rand(0,.15):rand(.85,1),v
 const GW=360,GH=420,SUMIDO=-9;
 function moveGhost(g,tu,tv,v,dt){const dx=(tu-g.u)*GW,dy=(tv-g.v)*GH,d=Math.hypot(dx,dy);if(d<1)return d;const s=Math.min(d,v*dt);g.u+=dx/d*s/GW;g.v+=dy/d*s/GH;return d}
 function ghostStep(g,L,f,dt){
- if(g.lu!==undefined&&(g.u!==g.lu||g.v!==g.lv)){g.est='patrulha';g.t=0} /* outro código reposicionou (ex.: BU) */
+ if(g.lu!==undefined&&(g.u!==g.lu||g.v!==g.lv)){g.est='patrulha';g.t=0;if(g.fin<=0)g.fin=rand(8,12)} /* outro código reposicionou (ex.: BU) */
  g.grace-=dt;g.t-=dt;const luz=L&&g.grace<=0;
  if(g.est==='saindo'){moveGhost(g,g.u<.5?0:1,g.v,f.v*.8,dt);if(g.t<=0){g.est='sumido';g.t=rand(2.5,4);g.u=SUMIDO}}
  else if(g.est==='sumido'){if(g.t<=0){g.est='voltando';g.t=1.3;say('Frio na nuca... ele está voltando!');tone(90,1.2,'sawtooth',.18,0,240)}}
