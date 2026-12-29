@@ -18,3 +18,10 @@ html,body{margin:0;height:100%;background:#06050b;color:#f4efff;font:16px/1.4 sy
 #dlg button{font:inherit;font-weight:700;border:0;border-radius:10px;padding:11px 14px;background:#ffd36b;color:#241800}
 #dlg .sk{background:#ffffff1c;color:#fff;float:right}
 #dlg .big{display:block;width:100%;margin-top:8px}
+button{min-width:44px;min-height:44px;touch-action:manipulation;cursor:pointer}
+button:active{filter:brightness(.85)}
+#dlg>div{max-height:100%;overflow-y:auto}
+#dlg .who{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+#dlg .who b{margin:0;font-size:17px}
+#dlg .face{width:52px;height:52px;flex:none}
+#dlg .rest{color:transparent}

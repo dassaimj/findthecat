@@ -3,15 +3,25 @@ const ROOMS=[['Térreo','Portaria',2,1,28,7],['Térreo','Lavanderia',3,1,34,8],[
 function slots(){const a=[];for(let c=0;c<4;c++)for(let l=0;l<5;l++)a.push({u:.13+c*.247+rand(-.04,.04),v:.14+l*.2+rand(-.04,.04)});return a.sort(()=>Math.random()-.5)}
 const DOOR={u:.5,v:-.02};
 const COLS=['#f4a259','#e8e4ef','#c9a27e','#e76f51'];
+/* cômodos com quadro de luz: índice -> fusíveis, achados em ordem (o último derruba a chave) */
+const QUADRO={2:3,5:3,8:4};
 function floor(i){const f=ROOMS[i],sl=slots();G.f=i;G.cats=[];G.key=false;G.door=0;G.note='';G.noteT=0;G.bat=100;
- const hidden=Math.ceil(f.cats/2),loot=[];for(let k=0;k<hidden;k++)loot.push('cat');loot.push('key','bat');if(i>1)loot.push('boo');if(i>5)loot.push('bat','boo');while(loot.length<f.props)loot.push('none');
+ const hidden=Math.ceil(f.cats/2),loot=[];for(let k=0;k<hidden;k++)loot.push('cat');const nf=QUADRO[i]||0;G.fus=0;G.nf=nf;if(nf){for(let k=1;k<=nf;k++)loot.push('fus'+k);loot.push('bat','bat')}else loot.push('key','bat');if(i>1)loot.push('boo');if(i>5)loot.push('bat','boo');while(loot.length<f.props)loot.push('none');
  G.props=loot.map(l=>({...sl.pop(),loot:l,hold:0,open:false,t:Math.random()*5|0,s:rand(.9,1.2)}));
  for(let k=0;k<f.cats-hidden;k++)G.cats.push(newCat(sl.pop(),k));
- G.ghosts=[];for(let k=0;k<f.g;k++)G.ghosts.push(ghostAt());G.meow=1;G.banner=2.5;touch=null;hud()}
+ G.ghosts=[];for(let k=0;k<f.g;k++)G.ghosts.push(ghostAt());G.meow=1;G.banner=2.5;touch=null;if(nf)say('Quadro de luz: fusíveis 1 a '+nf);hud()}
 const newCat=(p,k)=>({u:p.u,v:p.v,hold:0,got:false,blink:rand(0,6),col:COLS[k%4]});
 function say(t){G.note=t;G.noteT=2.2}
+/* fusível fora de ordem fica de lado; quando chega a vez dele, o móvel fecha de novo. Nunca trava. */
+function fuse(p){const n=+p.loot.slice(3);
+ if(n!==G.fus+1){say('Fusível '+n+'. Antes vem o '+(G.fus+1)+'.');tone(180,.3,'square',.12);return}
+ G.fus=n;p.loot='none';
+ if(n===G.nf){G.key=true;G.bat=100;say('Luz no quadro! A chave caiu.');tone(1200,.5,'sine',.2);return}
+ const q=G.props.find(q=>q.loot==='fus'+(n+1));tone(500+n*150,.25,'sine',.2);
+ if(q.open){q.open=false;q.hold=0;say('Encaixou! O '+(n+1)+' estalou. Volte lá.')}else say('Encaixou! Agora o fusível '+(n+1)+'.')}
 function open(p){p.open=true;
- if(p.loot==='cat'){const c=newCat(p,G.cats.length);c.v+=.01;if(G.f===9&&!G.cats.some(q=>q.col==='#8a8f99'))c.col='#8a8f99';G.cats.push(c);say('Um gato estava escondido!');tone(600,.5,'triangle',.2,0,350)}
+ if(p.loot.startsWith('fus'))fuse(p);
+ else if(p.loot==='cat'){const c=newCat(p,G.cats.length);c.v+=.01;if(G.f===9&&!G.cats.some(q=>q.col==='#8a8f99'))c.col='#8a8f99';G.cats.push(c);say('Um gato estava escondido!');tone(600,.5,'triangle',.2,0,350)}
  else if(p.loot==='key'){G.key=true;say('Você achou a chave. Ele ouviu...');tone(1200,.3,'sine',.2)}
  else if(p.loot==='bat'){G.bat=Math.min(100,G.bat+35);say('Pilha nova!');tone(880,.3,'sine',.2)}
  else if(p.loot==='boo'){say('BU! O barulho chamou o fantasma!');tone(200,.8,'sawtooth',.3,0,80);const g=G.ghosts[0];g.u=clamp(p.u+(p.u<.5?.3:-.3),0,1);g.v=p.v;g.grace=.6}

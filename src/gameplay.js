@@ -1,6 +1,29 @@
 /* coordenadas 0..1 para sobreviver a rotação de tela */
 const P=o=>({x:o.u*W,y:90+o.v*(H-220)});
-function ghostAt(){const e=Math.random()<.5;return{u:e?rand(0,.15):rand(.85,1),v:rand(0,1),tu:rand(0,1),tv:rand(0,1),grace:2.5}}
+function ghostAt(){const e=Math.random()<.5;return{u:e?rand(0,.15):rand(.85,1),v:rand(0,1),tu:rand(0,1),tv:rand(0,1),grace:2.5,est:'patrulha',al:0,t:0,fin:rand(8,12)}}
+/* fantasma: patrulha -> alerta -> caça; do 1º andar em diante também finge ir embora (saindo -> sumido -> voltando).
+   Anda num campo de referência 360x420, então atravessa a tela no mesmo tempo em qualquer aparelho. */
+const GW=360,GH=420,SUMIDO=-9;
+function moveGhost(g,tu,tv,v,dt){const dx=(tu-g.u)*GW,dy=(tv-g.v)*GH,d=Math.hypot(dx,dy);if(d<1)return d;const s=Math.min(d,v*dt);g.u+=dx/d*s/GW;g.v+=dy/d*s/GH;return d}
+function ghostStep(g,L,f,dt){
+ if(g.lu!==undefined&&(g.u!==g.lu||g.v!==g.lv)){g.est='patrulha';g.t=0} /* outro código reposicionou (ex.: BU) */
+ g.grace-=dt;g.t-=dt;const luz=L&&g.grace<=0;
+ if(g.est==='saindo'){moveGhost(g,g.u<.5?0:1,g.v,f.v*.8,dt);if(g.t<=0){g.est='sumido';g.t=rand(2.5,4);g.u=SUMIDO}}
+ else if(g.est==='sumido'){if(g.t<=0){g.est='voltando';g.t=1.3;say('Frio na nuca... ele está voltando!');tone(90,1.2,'sawtooth',.18,0,240)}}
+ else if(g.est==='voltando'){if(g.t<=0){ /* reaparece no canto oposto à luz */
+   g.u=L?(L.x<W/2?1:0):(Math.random()<.5?0:1);g.v=L?(L.y<90+(H-220)/2?1:0):Math.random();g.est='patrulha';g.al=0;g.grace=1;g.fin=rand(10,16);tone(300,.4,'triangle',.15,g.u*2-1,150)}}
+ else{
+  if(L&&G.f>1)g.fin-=dt;
+  if(g.fin<=0){g.est='saindo';g.t=1.2;g.al=0;say('Os passos se afastam... será?');tone(330,1,'sine',.16,g.u*2-1,110)}
+  else if(g.est==='caca'){
+   if(luz){g.al=.4;moveGhost(g,L.x/W,(L.y-90)/(H-220),f.v*(G.key?1.2:1),dt)}
+   else{g.al-=dt;if(g.al<=0){g.est='patrulha';g.al=0;say('Ele perdeu a luz.');tone(220,.35,'sine',.1,0,140)}}}
+  else if(luz){
+   if(g.est!=='alerta'){g.est='alerta';say('Ele notou a luz... apague!');tone(180,.6,'sawtooth',.16,g.u*2-1,420)}
+   g.al+=dt;if(g.al>=(G.f<2?1.2:.8)){g.est='caca';g.al=.4}}
+  else{g.est='patrulha';g.al=Math.max(0,g.al-dt*.6);if(moveGhost(g,g.tu,g.tv,f.v*.55,dt)<20){g.tu=Math.random();g.tv=Math.random()}}
+ }
+ g.lu=g.u;g.lv=g.v}
 const deitado=()=>H<500&&W>H;
 const ready=()=>G.key&&G.cats.filter(c=>c.got).length===ROOMS[G.f].cats;
 function update(dt){
@@ -10,10 +33,8 @@ function update(dt){
  if(L){G.bat-=dt*1.3;if(G.bat<=0){G.bat=0;return lose('A lanterna apagou.')}}
  let near=1e9;
  for(const g of G.ghosts){
-  g.grace-=dt;const p=P(g);let tx=g.tu*W,ty=90+g.tv*(H-220),v=f.v*.55;
-  if(L&&g.grace<=0){tx=L.x;ty=L.y;v=f.v*(G.key?1.2:1)}else if(Math.hypot(tx-p.x,ty-p.y)<20){g.tu=Math.random();g.tv=Math.random()}
-  const dx=tx-p.x,dy=ty-p.y,d=Math.hypot(dx,dy)||1;g.u+=dx/d*v*dt/W;g.v+=dy/d*v*dt/(H-220);
-  if(L){const k=dist(P(g),L);near=Math.min(near,k);if(k<30&&g.grace<=0){G.lives--;G.scare=1.4;hud();tone(900,1.2,'sawtooth',.35,0,60);tone(131,1.2,'square',.25);tone(139,1.2,'square',.25);navigator.vibrate&&navigator.vibrate([200,60,300]);return}}
+  ghostStep(g,L,f,dt);if(g.est==='sumido'||g.est==='voltando')continue;
+  if(L){const k=dist(P(g),L);near=Math.min(near,k);if(k<30&&g.est==='caca'&&g.grace<=0){G.lives--;G.scare=1.4;hud();tone(900,1.2,'sawtooth',.35,0,60);tone(131,1.2,'square',.25);tone(139,1.2,'square',.25);navigator.vibrate&&navigator.vibrate([200,60,300]);return}}
  }
  G.beat-=dt;if(near<R()*2.4&&G.beat<=0){const k=1-near/(R()*2.4);tone(62,.18,'sine',.25+k*.4);setTimeout(()=>tone(52,.2,'sine',.2+k*.3),130);G.beat=1-k*.65}
  G.meow-=dt;const left=G.cats.filter(c=>!c.got);
