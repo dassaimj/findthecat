@@ -36,7 +36,13 @@ function cartao(e,t){const c=document.createElement('canvas');c.width=1080;c.hei
  txt('Ele segue a sua luz. Tire o dedo.',1800,46,'#ffd36b',700);return c}
 /* gera o arquivo na hora do toque (sem espera), para o share continuar permitido */
 function arquivoCartao(e,t){const bin=atob(cartao(e,t).toDataURL('image/png').split(',')[1]);return new File([Uint8Array.from(bin,ch=>ch.charCodeAt(0))],'predio-assombrado.png',{type:'image/png'})}
-function baixar(f,b){const u=URL.createObjectURL(f),a=document.createElement('a');a.href=u;a.download=f.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000);b.textContent='Baixando imagem...'}
+/* dentro do artefato o download comum é bloqueado; usa a permissão 'downloads' quando existir */
+let salvador=null;
+try{const u=window.claude&&window.claude.use&&window.claude.use('downloads');u&&u.then(d=>salvador=d,()=>{})}catch(_){}
+function baixar(f,b){
+ if(salvador){b.textContent='Salvando imagem...';return void salvador.save({filename:f.name,data:f}).then(()=>b.textContent='Imagem salva!',()=>b.textContent='Não foi salva. Tocar de novo')}
+ if(window.claude)return void(b.textContent='Aqui não dá para salvar. Tire um print.');
+ const u=URL.createObjectURL(f),a=document.createElement('a');a.href=u;a.download=f.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000);b.textContent='Baixando imagem...'}
 function enviarCartao(e,t,b){const f=arquivoCartao(e,t);
  try{if(navigator.share&&navigator.canShare&&navigator.canShare({files:[f]}))return void navigator.share({files:[f]}).catch(x=>{if(!x||x.name!=='AbortError')baixar(f,b)})}catch(_){}
  baixar(f,b)}

@@ -1,5 +1,8 @@
 # Versões
 
+## v1.9 — 29/12/2026
+- Correção: salvar o cartão de resultado funciona também dentro do artefato (não testado em aparelho).
+
 ## v1.8 — 29/12/2026
 - "Gato salvo! Falta N." com um salto do gato.
 - Porta liberada brilha no escuro; letreiro dos quartos com fusíveis corrigido.
