@@ -1,5 +1,12 @@
 # Versões
 
+## v2.0 — 30/12/2026
+- Introdução animada: prédio rachado, nuvem espectral e chegada da heroína Nika Vale.
+- Personagens pixelizados de corpo inteiro, balões de conversa e detalhes de corredor.
+- Nomes internacionais; zelador rabugento (Bruno Krank).
+- Escolhas desde o primeiro diálogo; 3 finais, um deles secreto (puzzle difícil e chefão invencível).
+- Puzzles bônus entre andares (energia e água).
+
 ## v1.9 — 29/12/2026
 - Correção: salvar o cartão de resultado funciona também dentro do artefato (não testado em aparelho).
 

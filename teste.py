@@ -2,11 +2,17 @@ from playwright.sync_api import sync_playwright
 from pathlib import Path
 URL=__import__('pathlib').Path(__file__).resolve().with_name('index.html').as_uri()
 def ok(n,c,extra=''): print(('OK   ' if c else 'FALHA'),n,extra)
+def passa(g):
+    for _ in range(12):
+        if g.is_visible('#sk'): g.click('#sk')
+        elif g.is_visible('#c0'): g.click('#c0')
+        elif g.is_visible('#nx'): g.click('#nx')
+        else: break
 with sync_playwright() as p:
     b=p.chromium.launch()
     for w,h in [(320,568),(360,640),(390,844),(844,390),(1280,720)]:
         g=b.new_page(viewport={'width':w,'height':h});errs=[];g.on('pageerror',lambda e:errs.append(str(e)))
-        g.goto(URL);g.click('#a');g.click('#sk')
+        g.goto(URL);g.click('#a');g.click('#pular');passa(g)
         r=g.evaluate("""()=>{let out=0,mind=1e9;for(let n=0;n<300;n++){floor(9);const all=[...G.cats,...G.props].map(P);
           for(const a of all){if(a.y>H-80||a.y<60||a.x<15||a.x>W-15)out++}
           for(let i=0;i<all.length;i++)for(let j=i+1;j<all.length;j++)mind=Math.min(mind,dist(all[i],all[j]))}return[out,Math.round(mind)]}""")
@@ -19,7 +25,7 @@ with sync_playwright() as p:
     g=b.new_page(viewport={'width':360,'height':640});errs=[];g.on('pageerror',lambda e:errs.append(str(e)))
     g.goto(URL);g.evaluate("localStorage.setItem('predio','99')");g.reload()
     ok('save corrompido nao quebra o menu',g.is_visible('#a') and not errs,str(errs));errs.clear()
-    g.evaluate("localStorage.clear()");g.reload();g.click('#a');g.click('#sk')
+    g.evaluate("localStorage.clear()");g.reload();g.click('#a');g.click('#pular');passa(g)
     two=g.evaluate("""()=>{const ev=(t,id,X)=>cv.dispatchEvent(new PointerEvent(t,{pointerId:id,clientX:X,clientY:300,bubbles:true}));
       ev('pointerdown',1,100);ev('pointerdown',2,250);ev('pointerup',2,250);const r=!!touch&&touch.x===100;ev('pointerup',1,100);return r}""")
     ok('segundo dedo nao apaga a lanterna',two)
@@ -40,8 +46,8 @@ with sync_playwright() as p:
     # roteiro x jogo, numa origem http simulada (em file:// o localStorage as vezes se perde no reload do teste)
     html=Path(__file__).resolve().with_name('index.html').read_text()
     g.route('http://predio.test/**',lambda r:r.fulfill(body=html,content_type='text/html; charset=utf-8'))
-    g.goto('http://predio.test/');g.evaluate("localStorage.clear()");g.reload();g.click('#a');g.click('#sk')
-    r=g.evaluate("""()=>{const t=i=>STORY[i].map(l=>l[1]).join(' '),num={3:/3 fusíveis|Três fusíveis/,4:/Quatro fusíveis/},bad=[];
+    g.goto('http://predio.test/');g.evaluate("localStorage.clear()");g.reload();g.click('#a');g.click('#pular');passa(g)
+    r=g.evaluate("""()=>{const t=i=>STORY[i].filter(l=>!l.op).map(l=>l[1]).join(' '),num={3:/3 fusíveis|Três fusíveis/,4:/Quatro fusíveis/},bad=[];
       if(STORY.length!==ROOMS.length||LEMBRANCAS.length!==ROOMS.length)bad.push('tamanho');
       for(let i=0;i<ROOMS.length;i++){floor(i);if(QUADRO[i]&&!num[QUADRO[i]].test(t(i)))bad.push('fusivel '+i);
         const d=G.cats.filter(c=>c.dis).length;if(i===0?d!==0:d<1)bad.push('disfarce '+i);
@@ -53,13 +59,13 @@ with sync_playwright() as p:
         g.evaluate(f"()=>{{floor({i});$('dlg').style.display='none';G.sino=true;lembrar()}}");g.reload()
         sv=g.evaluate("()=>[+localStorage.getItem('predio'),JSON.parse(localStorage.getItem('predio_run')).f]")
         g.click('#k');ok(f'fechar na lembranca do comodo {i+1} retoma no {esp+1}',sv==[esp,esp] and g.evaluate(f"()=>G.f==={esp}&&G.sino===false&&!G.parcial"),str(sv))
-    g.click('#sk');g.click('#pa');g.click('#snd');g.reload()
+    passa(g);g.click('#pa');g.click('#snd');g.reload()
     ok('mudo fica guardado',g.evaluate("()=>localStorage.getItem('predio_som')==='0'&&!sound"))
     g.evaluate("localStorage.clear()");g.reload()
     for ev in ('touchend','click'):
         ok(f'{ev} destrava o audio',g.evaluate(f"()=>{{ac=undefined;document.dispatchEvent(new Event('{ev}'));return !!ac}}"))
     # 3o final, rever finais e desafio
-    g.click('#a');g.click('#sk')
+    g.click('#a');g.click('#pular');passa(g)
     def final(k):
         for n in range(3):
             if g.is_visible('#c0'): break
@@ -69,27 +75,27 @@ with sync_playwright() as p:
             if g.is_visible('#nx'): g.click('#nx')
         return q
     g.evaluate("()=>{floor(9);$('dlg').style.display='none';G.pause=false;const p=G.props.find(p=>p.loot==='sino');open(p);G.t=100;finale()}")
-    q=final(2);a=g.inner_text('#ov')
-    ok('sininho abre o 3o final',q==3 and 'Pai e filha' in a and 'Existem 3 finais.' in a,str(q))
+    q=final(0);a=g.inner_text('#ov')
+    ok('final por escolha',q==2 and 'O recado entregue' in a and 'Existem 3 finais.' in a,str(q))
     rec=g.evaluate("localStorage.getItem('predio_recorde')");g.click('#v');q=final(0);a=g.inner_text('#ov')
-    ok('rever finais nao muda tempo nem recorde',q==3 and '1:40' in a and 'Novo recorde' in a and g.evaluate("localStorage.getItem('predio_recorde')")==rec and g.evaluate("G.t")==100)
+    ok('rever finais nao muda tempo nem recorde',q==2 and '1:40' in a and 'Novo recorde' in a and g.evaluate("localStorage.getItem('predio_recorde')")==rec and g.evaluate("G.t")==100)
     g.evaluate("()=>{window.enviado=null;Object.defineProperty(navigator,'share',{value:d=>{enviado=d.text;return Promise.resolve()},configurable:true})}");g.click('#b')
     tx=g.evaluate("enviado");ok('desafio com nota e tempo, sem link fora de http','Nota S em 1:40' in tx and 'Consegue S' in tx and 'file:' not in tx,tx)
     g.evaluate("""()=>{window.copiado=null;Object.defineProperty(navigator,'share',{value:()=>Promise.reject(new Error('x')),configurable:true});
       Object.defineProperty(navigator,'clipboard',{value:{writeText:t=>{copiado=t;return Promise.resolve()}},configurable:true})}""");g.click('#b');g.wait_for_timeout(100)
     ok('sem compartilhar, copia',g.evaluate("copiado")==tx)
     tx=g.evaluate("textoDesafio('x')");ok('desafio inclui o link em http','http://predio.test/' in tx,tx)
-    g.click('#a');g.click('#sk');g.evaluate("()=>{floor(9);G.pause=false;finale()}")
+    g.click('#a');g.click('#pular');passa(g);g.evaluate("()=>{floor(9);G.pause=false;finale()}")
     g.click('#nx');ok('sem sininho so ha 2 escolhas',g.locator('#dlg .big').count()==2)
     ok('sem erros nos novos testes',not errs,str(errs));errs.clear()
     # bateria: bot visita gatos e moveis em ordem aleatoria (180 px/s e 0,5 s de pausa por alvo)
-    g.goto('http://predio.test/');g.evaluate("localStorage.clear()");g.reload();g.click('#a');g.click('#sk')
+    g.goto('http://predio.test/');g.evaluate("localStorage.clear()");g.reload();g.click('#a');g.click('#pular');passa(g)
     g.click('#pa');ok('botao de pausa para o jogo',g.evaluate("G.pause&&!touch") and g.is_visible('#sair'))
     g.click('#como');g.click('#volta');g.click('#sair');ok('menu pela pausa, com como jogar',g.is_visible('#a') and g.is_visible('#como') and not g.is_visible('#pz'))
     g.evaluate("G=null;localStorage.setItem('predio','3')");g.reload()
     ok('com save, continuar vem primeiro e amarelo',g.evaluate("(()=>{const k=document.querySelector('#ov button');return k.id==='k'&&k.className===''&&$('a').className==='sec'})()"))
     g.click('#a');ok('recomecar pede confirmacao',g.is_visible('#sim') and g.evaluate("localStorage.getItem('predio')")=='3')
-    g.click('#volta');g.click('#a');g.click('#sim');g.click('#sk');ok('confirmado, volta a Portaria',g.evaluate("G.f===0"))
+    g.click('#volta');g.click('#a');g.click('#sim');g.click('#pular');passa(g);ok('confirmado, volta a Portaria',g.evaluate("G.f===0"))
     r=g.evaluate(r"""([vel,pausa,N])=>{sound=false;const out=[];
  for(let i=0;i<ROOMS.length;i++){let ok=0,soma=0;
   for(let n=0;n<N;n++){G.pause=false;G.scare=0;floor(i);const pos={x:W/2,y:H/2};let alvo=null,espera=0;
@@ -131,7 +137,7 @@ with sync_playwright() as p:
     g.set_viewport_size({'width':360,'height':640})
     g.evaluate("G=null;localStorage.clear()");g.reload()
     ok('Apagao fechado antes de um final',not g.is_visible('#apg'))
-    g.click('#a');g.click('#sk');g.evaluate("()=>{floor(9);$('dlg').style.display='none';G.t=50;ending('x','Fim','d')}");g.click('#ap');g.click('#sk')
+    g.click('#a');g.click('#pular');passa(g);g.evaluate("()=>{floor(9);$('dlg').style.display='none';G.t=50;ending('x','Fim','d')}");g.click('#ap');g.click('#pular');passa(g)
     ok('Apagao liberado pelo final',g.evaluate("G.apagao&&G.f===0"))
     g.evaluate("()=>{floor(3);salvar()}");g.reload();g.click('#k');ok('continuar mantem o Apagao',g.evaluate("G.apagao&&G.f===3"))
     g.evaluate("()=>{$('dlg').style.display='none';G.t=80;G.parcial=false;ending('x','Fim','d')}")
@@ -141,12 +147,12 @@ with sync_playwright() as p:
     # save na Portaria, vidas e cartao
     g.evaluate("G=null;localStorage.clear()");g.reload()
     ok('sem save, menu oferece Comecar',not g.is_visible('#k') and g.inner_text('#a')=='Começar' and 'modo silencioso' in g.inner_text('#ov'))
-    g.evaluate("localStorage.setItem('predio_apagao','1')");g.reload();g.click('#apg');g.click('#sk');g.click('#pa');g.click('#sair')
+    g.evaluate("localStorage.setItem('predio_apagao','1')");g.reload();g.click('#apg');g.click('#pular');passa(g);g.click('#pa');g.click('#sair')
     ok('Portaria salva: menu mostra Continuar',g.is_visible('#k') and 'Portaria (Apagão)' in g.inner_text('#k'))
     g.click('#k');ok('Portaria no Apagao volta como Apagao',g.evaluate("G.f===0&&G.apagao&&!G.parcial"))
     g.evaluate("()=>{$('dlg').style.display='none';G.lives=1;G.pego=2;salvar()}");g.reload();g.click('#k')
     ok('continuar restaura as vidas',g.evaluate("G.lives===1&&G.pego===2"))
-    g.click('#sk');g.click('#pa');g.click('#sair');g.click('#k');ok('Menu e Continuar nao devolve 3 vidas',g.evaluate("G.lives===1"))
+    passa(g);g.click('#pa');g.click('#sair');g.click('#k');ok('Menu e Continuar nao devolve 3 vidas',g.evaluate("G.lives===1"))
     g.evaluate("()=>{G.lives=0;salvar();G=null}");g.reload();g.click('#k');ok('save sem vidas volta com 3',g.evaluate("G.lives===3"))
     g.evaluate("()=>{$('dlg').style.display='none';G.t=100;G.pego=1;ending('😻','Final: O recado entregue','d');Object.defineProperty(navigator,'share',{value:undefined,configurable:true})}")
     ok('cartao e vertical 1080x1920',g.evaluate("(()=>{const c=cartao('x','Final: y');return c.width===1080&&c.height===1920})()"))
@@ -161,7 +167,7 @@ with sync_playwright() as p:
 # suspeita do vulto: piscar a luz não o segura em 'alerta'; soltar de verdade acalma
 with sync_playwright() as p:
     b=p.chromium.launch();g=b.new_page(viewport={'width':360,'height':640});errs=[];g.on('pageerror',lambda e:errs.append(str(e)))
-    g.goto(URL);g.click('#a');g.click('#sk')
+    g.goto(URL);g.click('#a');g.click('#pular');passa(g)
     r=g.evaluate("""()=>{const res=[];for(const[on,off]of[[1,1],[1,3],[2,8],[4,12]]){floor(3);G.pause=false;const q=G.ghosts[0];q.grace=0;const L={x:W/2,y:H/2};let n=0;
       while(n<2000&&q.est!=='caca'){ghostStep(q,n%(on+off)<on?L:null,ROOMS[3],.05);q.grace=0;n++}res.push(q.est)}
       floor(3);const q=G.ghosts[0];q.grace=0;for(let n=0;n<10;n++)ghostStep(q,{x:1,y:100},ROOMS[3],.05);for(let n=0;n<50;n++)ghostStep(q,null,ROOMS[3],.05);return[res,q.al]}""")

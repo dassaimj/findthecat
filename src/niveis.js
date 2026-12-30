@@ -1,5 +1,5 @@
 /* cômodos: andar, nome, gatos, fantasmas, velocidade, móveis */
-const ROOMS=[['Térreo','Portaria',2,1,28,7],['Térreo','Lavanderia',3,1,34,8],['1º andar','Sala do 101',3,1,40,9],['1º andar','Cozinha do 102',4,1,44,9],['2º andar','Quarto do 201',4,1,50,10],['2º andar','Biblioteca',4,1,56,11],['3º andar','Ateliê',4,2,44,11],['3º andar','Salão de festas',5,2,48,12],['Sótão','Depósito',5,2,54,12],['Sótão','Quarto do Amadeu',4,2,62,13]].map(([fl,n,cats,g,v,props])=>({fl,n,cats,g,v,props}));
+const ROOMS=[['Térreo','Portaria',2,1,28,7],['Térreo','Lavanderia',3,1,34,8],['1º andar','Sala do 101',3,1,40,9],['1º andar','Cozinha do 102',4,1,44,9],['2º andar','Quarto do 201',4,1,50,10],['2º andar','Biblioteca',4,1,56,11],['3º andar','Ateliê',4,2,44,11],['3º andar','Salão de festas',5,2,48,12],['Sótão','Depósito',5,2,54,12],['Sótão','Quarto de Elias',4,2,62,13]].map(([fl,n,cats,g,v,props])=>({fl,n,cats,g,v,props}));
 function slots(){const a=[];for(let c=0;c<4;c++)for(let l=0;l<5;l++)a.push({u:.13+c*.247+rand(-.04,.04),v:.13+l*.19+rand(-.03,.03)});return a.sort(()=>Math.random()-.5)}
 /* traço próprio de alguns cômodos: índice -> [marca, aviso ao jogador] */
 const TRACOS={3:['range','Móveis rangem: abrir um chama o vulto.'],4:['arisco','Gatos ariscos: pulam uma vez. Siga o miado.'],6:['dupla','Agora são dois vultos.'],7:['raio','Relâmpagos mostram o salão. Fique atento!'],8:['poeira','Poeira: a luz alcança menos.']};
@@ -34,5 +34,5 @@ function open(p){p.open=true;
  else if(p.loot==='key'){G.key=true;say('Você achou a chave. Ele ouviu...');tone(1200,.3,'sine',.2)}
  else if(p.loot==='bat'){G.bat=Math.min(100,G.bat+35);say('Pilha nova!');tone(880,.3,'sine',.2)}
  else if(p.loot==='boo'){say('BU! O barulho chamou o fantasma!');tone(200,.8,'sawtooth',.3,0,80);const g=G.ghosts[0];g.u=clamp(p.u+(p.u<.5?.3:-.3),0,1);g.v=p.v;g.grace=.6}
- else if(p.loot==='sino'){G.sino=true;say('O sininho da Fumaça!');tone(1568,.6,'sine',.2)}
+ else if(p.loot==='sino'){G.sino=true;say('O sininho da Miso!');tone(1568,.6,'sine',.2)}
  else say('Vazio.');hud()}

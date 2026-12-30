@@ -1,7 +1,7 @@
 /* progressão: 'predio' guarda só o cômodo (compatível); tempo e capturas vão em 'predio_run' */
 const lerJSON=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
 const num=v=>typeof v==='number'&&Number.isFinite(v)&&v>=0;
-function salvar(){if(!G||G.fim)return;const f=G.prox??G.f;try{localStorage.setItem('predio',f);localStorage.setItem('predio_run',JSON.stringify({f,t:G.t,pego:G.pego,parcial:G.parcial,ap:G.apagao,v:G.lives}))}catch(e){}}
+function salvar(){if(!G||G.fim)return;const f=G.prox??G.f;try{localStorage.setItem('predio',f);localStorage.setItem('predio_run',JSON.stringify({f,t:G.t,pego:G.pego,parcial:G.parcial,ap:G.apagao,v:G.lives,fl:G.flags}))}catch(e){}}
 /* quem já tem recorde terminou o jogo antes de o Apagão existir */
 const liberado=()=>{try{return localStorage.getItem('predio_apagao')==='1'||!!lerJSON('predio_recorde')}catch(e){return false}};
 const chaveRecorde=()=>G.apagao?'predio_recorde_apagao':'predio_recorde';
@@ -11,9 +11,12 @@ const nota=(t,n)=>n===0&&t<=360?'S':n<=1&&t<=480?'A':n<=3&&t<=720?'B':'C';
 const updateBase=update;update=function(dt){const v=G.lives;updateBase(dt);if(G.lives<v){G.pego++;salvar()}};
 addEventListener('pagehide',salvar);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)salvar()});
-function enter(i){floor(i);salvar();dialog(STORY[i])}
-function start(i=0,ap=false,cont=false){G={apagao:ap,lives:3,bat:100,t:0,beat:0,scare:0,pause:false,f:0,pego:0,parcial:false,fim:false};if(cont){const r=lerJSON('predio_run'),eu=!!r&&r.f===i;if(eu){G.apagao=!!r.ap;if(num(r.v)&&r.v>=1)G.lives=Math.min(3,Math.floor(r.v))}if(eu&&num(r.t)&&num(r.pego)){G.t=r.t;G.pego=Math.floor(r.pego);G.parcial=!!r.parcial}else G.parcial=i>0}$('ov').style.display='none';audio();enter(i)}
-function lose(why){const i=G.f;G.pause=true;touch=null;salvar();panel(`<div style="font-size:56px">👻</div><h1>${G.bat<=0?'Ficou no escuro':'Te pegaram'}</h1><p>${why}</p><p>Você volta ao começo deste cômodo.</p><button id="a">Tentar de novo</button>`);$('a').onclick=()=>{$('ov').style.display='none';G.lives=3;G.scare=0;G.pause=false;floor(i);salvar()}}
+function enter(i){floor(i);salvar();const sala=()=>dialog(STORY[i]),b=BONUS[i];
+ if(!b||G.flags[b[1]]||(b[0]==='selo'&&!easter()))return sala();
+ const feito=()=>{G.flags[b[1]]=true;salvar();sala()};
+ dialog(b[2],()=>typeof puzzle==='function'?puzzle(b[0],feito):feito())}
+function start(i=0,ap=false,cont=false){G={apagao:ap,lives:3,bat:100,t:0,beat:0,scare:0,pause:false,f:0,pego:0,parcial:false,fim:false,flags:{}};if(cont){const r=lerJSON('predio_run'),eu=!!r&&r.f===i;if(eu){G.apagao=!!r.ap;G.flags={...r.fl};if(num(r.v)&&r.v>=1)G.lives=Math.min(3,Math.floor(r.v))}if(eu&&num(r.t)&&num(r.pego)){G.t=r.t;G.pego=Math.floor(r.pego);G.parcial=!!r.parcial}else G.parcial=i>0}$('ov').style.display='none';audio();if(!cont&&i===0&&typeof intro==='function'){floor(0);G.pause=true;intro(()=>enter(0))}else enter(i)}
+function lose(why){const i=G.f;G.pause=true;touch=null;salvar();panel(`<div style="font-size:56px">👻</div><h1>${G.bat<=0?'Ficou no escuro':'Te pegaram'}</h1><p>${why.replace('Amadeu','Elias')}</p><p>Você volta ao começo deste cômodo.</p><button id="a">Tentar de novo</button>`);$('a').onclick=()=>{$('ov').style.display='none';G.lives=3;G.scare=0;G.pause=false;floor(i);salvar()}}
 function textoDesafio(t){const n=nota(G.t,G.pego);
  let txt=`Prédio Assombrado${G.apagao?' (modo Apagão)':''}. ${t}.`+(G.parcial?'':` Nota ${n} em ${tempoTxt(G.t)}.`)+(!G.parcial&&n==='S'?' Consegue S também?':' Consegue S?');
  if(/^https?:/.test(location.protocol))txt+=' '+location.href;

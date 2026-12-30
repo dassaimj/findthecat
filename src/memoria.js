@@ -7,15 +7,15 @@ function disfarce(c){const{x:a,y:b}=P(c),f=(G.t+c.blink)%2.6,mexe=f<1?Math.sin(f
  else{x.fillStyle='#c0567a';x.beginPath();x.moveTo(a-21,b-15);x.quadraticCurveTo(a,b-8,a+21,b-15);x.quadraticCurveTo(a+15,b+4,a+21,b+21);x.quadraticCurveTo(a,b+15,a-21,b+21);x.quadraticCurveTo(a-15,b+4,a-21,b-15);x.fill();x.stroke();ell(a,b+3,3.5,3.5,'#ffd36b');for(const[i,j]of[[-21,-15],[21,-15],[-21,21],[21,21]])ell(a+i,b+j,3,3,'#ffd36b')}
  ring(a,b,c.hold/1.1)}
 /* a cor volta: cômodo concluído acende por inteiro e mostra uma lembrança */
-const LEMBRANCAS=['Lucinha pulava amarelinha na portaria enquanto o pai varria.',
-'A Fumaça dormia na roupa limpa. Amadeu fingia que não via.',
-'Domingo de futebol no rádio. Lucinha torcia só para ver o pai pular.',
+const LEMBRANCAS=['Lily pulava amarelinha na portaria enquanto o pai varria.',
+'A velha gata cinza dormia na roupa limpa. Elias fingia que não via.',
+'Domingo de futebol no rádio. Lily torcia só para ver o pai pular.',
 'Bolo de fubá na janela. O primeiro pedaço era sempre dela.',
-'No escuro, Amadeu fazia passarinho de sombra para ela não ter medo.',
+'No escuro, Elias fazia passarinho de sombra para ela não ter medo.',
 'Ele lia devagar, com o dedo na linha. Ela fingia que ensinava.',
 'Um desenho de giz: pai, filha e gata, os três do mesmo tamanho.',
 'Seis velas no bolo. Ele apagou junto, para ela não queimar o dedo.',
-'O sininho da Fumaça. Lucinha tocava, e o pai vinha de onde estivesse.',
+'O sininho da gata. Lily tocava, e o pai vinha de onde estivesse.',
 'Na cabeceira, um retrato. Atrás, a lápis: "minha menina, 6 anos".'];
 const PAREDES=['#e9b98a','#a9d6d0','#f0c27b','#f3dc8c','#c9b3ea','#b9d49a','#f2a9a0','#f6b8d0','#d8b48c','#a8c4f0'];
 let rev=null;
@@ -25,7 +25,7 @@ function lembrar(){const i=G.f,jogo=G;G.pause=true;touch=null;rev={g:G,t0:perfor
  [523,659,784,1047].forEach((f,k)=>setTimeout(()=>tone(f,.9,'sine',.12),k*140));
  const m=$('mem'),b=$('seg');m.querySelector('p').textContent=LEMBRANCAS[i];m.style.display='flex';b.style.visibility='hidden';
  setTimeout(()=>b.style.visibility='visible',1200);
- b.onclick=()=>{if(G!==jogo||!rev)return;rev=null;m.style.display='none';G.pause=false;i===ROOMS.length-1?finale():enter(i+1)}}
+ b.onclick=()=>{if(G!==jogo||!rev)return;rev=null;m.style.display='none';G.pause=false;i===ROOMS.length-1?fimDoJogo():enter(i+1)}}
 /* título fixo na cena, para quem gravar um vídeo curto saber de onde é */
 function titulo(){const t='Prédio Assombrado · '+ROOMS[G.f].n;x.font='800 20px system-ui';const tam=Math.min(20,Math.floor(20*(W-40)/x.measureText(t).width));x.font=`800 ${tam}px system-ui`;
  const w=x.measureText(t).width+20;x.fillStyle='#06050be6';x.fillRect((W-w)/2,10,w,34);x.fillStyle='#ffd36b';x.textAlign='center';x.fillText(t,W/2,27+tam*.35)}
