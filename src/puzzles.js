@@ -16,7 +16,10 @@ st.textContent=`#pzz{position:fixed;inset:0;z-index:10;background:#06050bfa;disp
 #pzz .pz-caixa{position:relative;padding:10px;border-radius:12px;border:3px solid #59636e;background:radial-gradient(circle at 8px 8px,#cfd6de 0 3px,#0000 4px),radial-gradient(circle at calc(100% - 8px) 8px,#cfd6de 0 3px,#0000 4px),radial-gradient(circle at 8px calc(100% - 8px),#cfd6de 0 3px,#0000 4px),radial-gradient(circle at calc(100% - 8px) calc(100% - 8px),#cfd6de 0 3px,#0000 4px),linear-gradient(#39424c,#232a33)}
 #pzz .pz-fios{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #pzz .pz-runa{border:3px solid #8a7a9a;border-radius:14px;background:radial-gradient(circle at 35% 25%,#6a5e7a,#3a3048 60%,#261e32);color:#ffe9b0;text-shadow:0 0 10px #c9a6ff}
-#pzz .pz-luz{border:3px solid #7a5a48;border-radius:50%}#pzz .pz-luz[aria-pressed=true]{box-shadow:0 0 16px #ffd36b,inset 0 0 8px #fff}
+#pzz .pz-luz{position:relative;border:4px solid #7a5a48;border-radius:50%;transition:background-color .18s,box-shadow .18s,transform .1s}#pzz .pz-luz:active{transform:scale(.9)}
+#pzz .pz-luz::after{content:'☾';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:30px;color:#6a5a8a}
+#pzz .pz-luz[aria-pressed=true]{border-color:#fff0c0;box-shadow:0 0 18px #ffd36b,inset 0 0 12px #fff}#pzz .pz-luz[aria-pressed=true]::after{content:'✦';color:#8a5a10}
+#pzz .pz-runa{transition:background .15s,box-shadow .15s}
 #pzz canvas{display:block;width:100%;height:auto}`;
 d.head.appendChild(st);
 let atual=null;

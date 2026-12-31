@@ -1,5 +1,9 @@
 # Versões
 
+## v3.4 — 31/12/2026
+
+- Acabamento: efeitos ao achar gatos, porta, transições, susto, expressões nas falas.
+
 ## v3.2 — 31/12/2026
 
 - Projeto Android (WebView, offline), ícone, arte de loja e guia de publicação.
