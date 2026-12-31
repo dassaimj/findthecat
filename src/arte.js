@@ -199,7 +199,12 @@ cat=function(c){const{x:a,y:b}=P(c),t=(G?G.t:0)+(c.blink||0);ell(a,b+20,19,4,'#0
 ghost=function(a,b,s,al){const t=G?G.t:0;x.save();halo(x,'150,205,255',a,b,44*s,.45*al);x.globalAlpha=al;spr(x,'fantasma',a,b+34*s+Math.sin(t*3)*3*s,66*s,t*1.4);x.restore()};
 
 /* ---------- lanterna: luz quente, facho e poeira no ar (por cima do desenho base) ---------- */
-const drawArte=draw;draw=function(){drawArte();const L=touch;if(!G||!L||G.scare>0||deitado()||(rev&&rev.g===G))return;
+/* quadro de luz como caixa metálica (mesma posição e textos do desenho base) */
+function quadroLuz(){const bw=44,w=Math.max(170,G.nf*bw+16),px=W/2-w/2,py=H-116,on=G.fus===G.nf,r=(c,a,b,l,m)=>{x.fillStyle=c;x.fillRect(a,b,l,m)};
+ r('#000a',px-2,py+4,w+8,58);r('#59636e',px-3,py-3,w+6,64);r('#8b96a0',px-3,py-3,w+6,2);r('#2a313b',px+1,py+1,w-2,56);for(const a of[px+3,px+w-6])for(const b of[py+4,py+51]){r('#cfd6de',a,b,3,3)}
+ x.textAlign='center';x.fillStyle=on?'#6fe3a5':'#ffd36b';x.font='700 12px system-ui';x.fillText(on?'LUZ LIGADA':'QUADRO DE LUZ',W/2,py+15);
+ for(let k=0;k<G.nf;k++){const a=W/2-G.nf*bw/2+k*bw+5,lit=k<G.fus;if(lit)halo(x,'111,227,165',a+17,py+36,30,.6);r('#0c0f14',a,py+21,34,31);r(lit?'#6fe3a5':'#4a4460',a+2,py+23,30,27);r('#ffffff33',a+2,py+23,30,3);r('#c9a25a',a+11,py+19,12,3);r('#c9a25a',a+11,py+52,12,3);x.fillStyle=lit?'#0c2b1c':'#e4ddf8';x.font='800 16px system-ui';x.fillText(k+1,a+17,py+42)}}
+const drawArte=draw;draw=function(){drawArte();const L=touch;if(!G||G.scare>0||deitado()||(rev&&rev.g===G))return;if(G.nf)quadroLuz();if(!L)return;
  const r=R()*(traco('poeira')?.78:1),t=G.t;x.save();x.globalCompositeOperation='lighter';
  halo(x,'255,190,100',L.x,L.y,r*(.96+Math.sin(t*11)*.015),G.bat<20?.1:.2);halo(x,'255,240,200',L.x,L.y,r*.4,.14);
  x.fillStyle='#ffe9b0';const n=traco('poeira')?26:12;for(let k=0;k<n;k++){const an=k*2.4+t*(.12+k%3*.05),d=((k*.618+t*.03*(k%2?1:-1))%1+1)%1*r*.85;x.globalAlpha=.18+.22*Math.sin(t*2+k)**2;x.fillRect(L.x+Math.cos(an)*d,L.y+Math.sin(an*1.3)*d,k%4?1.5:2.5,k%4?1.5:2.5)}
@@ -318,33 +323,43 @@ function intro(done){const cv2=document.createElement('canvas'),bt=document.crea
   r('#0a0818dd',0,h-20-ls.length*11,w,11+ls.length*11);c.fillStyle='#f4efff';ls.forEach((l,k)=>c.fillText(l,cx,h-7-ls.length*11+k*11,w-10));
   raf=requestAnimationFrame(frame)};frame()}
 
-/* ---------- balões de conversa ---------- */
+/* ---------- balões de conversa: o palco ocupa a tela e o balão fica sobre quem fala ---------- */
 {const s=document.createElement('style');s.textContent=`
-#dlg{padding:10px;background:#06050b}
-#dlg>div{max-width:420px;background:none;border:0;padding:0;display:flex;flex-direction:column;max-height:100%;overflow-y:auto}
-#dlg .bal{position:relative;background:#fdf8ee;color:#22182e;border:3px solid var(--c);border-radius:16px;padding:10px 12px;margin-bottom:14px}
-#dlg .bal:after{content:'';position:absolute;bottom:-13px;left:var(--tx);width:16px;height:16px;background:#fdf8ee;border:solid var(--c);border-width:0 3px 3px 0;transform:translateY(-3px) rotate(45deg)}
+#dlg{padding:8px;background:#06050b}
+#dlg>div{max-width:420px;height:100%;background:none;border:0;padding:0;display:flex;flex-direction:column;max-height:100%;overflow-y:auto}
+#dlg .palco{position:relative;flex:1 0 auto;height:0;border-radius:16px;overflow:hidden;border:2px solid #3a2c58;background:#120c22}
+#dlg .palco canvas{position:absolute;left:0;top:0;width:100%;height:100%}
+#dlg .bal{position:absolute;z-index:1;left:8px;right:8px;top:8px;background:#fdf8ee;color:#22182e;border:3px solid var(--c);border-radius:16px;padding:10px 12px;box-shadow:0 6px 0 #0005}
+#dlg .bal:after{content:'';position:absolute;bottom:-10px;left:var(--tx);width:15px;height:15px;background:#fdf8ee;border:solid var(--c);border-width:0 3px 3px 0;transform:rotate(45deg)}
 #dlg .bal b{color:#6b2f8a;margin:0 0 2px;font-size:15px}
-#dlg .bal p{margin:0;min-height:66px}
-#dlg canvas{display:block;width:100%;height:auto;flex:none}
-#dlg .nav{display:flex;justify-content:space-between;gap:8px;margin-top:8px}
+#dlg .bal p{margin:0;min-height:44px}
+#dlg .nav{display:flex;justify-content:space-between;gap:8px;margin-top:8px;flex:none}
 #dlg .sk{float:none;margin-left:auto}
-#dlg .big{margin-top:6px}`;document.head.append(s)}
+#dlg .big{margin-top:6px;flex:none}`;document.head.append(s)}
+/* cenário do palco: a mesma sala, desenhada no formato do palco */
+function fundoPalco(i,vw,vh){const key=i+'_'+vw+'x'+vh;if(SPR.palco&&SPR.palco.key===key)return SPR.palco.c;const c=mkCv(vw*2,vh*2),k=c.getContext('2d');k.scale(2,2);pintaComodo(k,i,vw,vh);SPR.palco={key,c};return c}
 let palcoRaf=0;
 dialog=function(lines,done,choices){const d=$('dlg'),box=d.firstChild;let i=0,full=null,lados=['hero',null],falando='hero';const desde=[[],[]];lines=lines.slice();G.pause=true;touch=null;d.style.display='flex';
  const stop=()=>{clearInterval(typer);typer=0;full=null;d.onclick=null;cancelAnimationFrame(palcoRaf)};
  const close=()=>{stop();d.style.display='none';G.pause=false;done&&done()};
- const palco=cv3=>{const c=cv3.getContext('2d');const f=()=>{c.imageSmoothingEnabled=false;c.clearRect(0,0,400,190);const t=performance.now()/1000;
-   if(G){const fundo=comodo(G.f),sw=Math.min(W,234);c.drawImage(fundo,(W-sw)/2*D,40*D,sw*D,96*D,0,0,400,168);c.fillStyle='#0d081866';c.fillRect(0,0,400,168)}
-   c.fillStyle='#2a1c30';c.fillRect(0,168,400,22);c.fillStyle='#7a5a48';c.fillRect(0,168,400,3);for(let a=10;a<400;a+=46){c.fillStyle='#1c1022';c.fillRect(a,171,2,19)}
-   lados.forEach((w,k)=>{if(!w)return;const eu=w===falando;if(desde[k][0]!==w)desde[k]=[w,t];const q=Math.min(1,(t-desde[k][1])/.55),voa=w==='fantasma',base=k?305:95,cx=voa?base:base+(1-q)*(k?120:-120);
-    halo(c,'255,220,160',base,120,110,eu?.22:.06);c.fillStyle='#0007';c.beginPath();c.ellipse(cx,178,48,7,0,0,7);c.fill();
-    c.globalAlpha=(eu?1:.55)*(voa?q:1);spr(c,w,cx,178,eu?170:152,eu?t:t*.6+k,q<1&&!voa?'w':eu&&typer?'t':'i');c.globalAlpha=1});palcoRaf=requestAnimationFrame(f)};f()};
+ const palco=cv3=>{const c=cv3.getContext('2d'),area=cv3.parentNode,bal=area.querySelector('.bal');area.style.minHeight=bal.offsetHeight+110+'px';
+  const f=()=>{const sw=area.clientWidth,sh=area.clientHeight,bh=bal.offsetHeight,t=performance.now()/1000,dp=Math.min(2,devicePixelRatio||1);if(!sw||!sh){palcoRaf=requestAnimationFrame(f);return}
+   if(cv3.width!==Math.round(sw*dp)||cv3.height!==Math.round(sh*dp)){cv3.width=Math.round(sw*dp);cv3.height=Math.round(sh*dp)}c.setTransform(dp,0,0,dp,0,0);c.imageSmoothingEnabled=false;
+   if(G){const z=clamp((sh-90)/136,1,1.8);c.drawImage(fundoPalco(G.f,Math.ceil(sw/z),Math.ceil(sh/z)),0,0,Math.ceil(sw/z)*z,Math.ceil(sh/z)*z);c.fillStyle='#0d081844';c.fillRect(0,0,sw,sh)}
+   /* lustre no teto */
+   {const z=clamp((sh-90)/136,1,1.8),ly=44*z,m=sw/2+Math.sin(t*.9)*3;c.strokeStyle='#8a6a48';c.lineWidth=2;c.beginPath();c.moveTo(sw/2,0);c.lineTo(m,ly);c.stroke();halo(c,'255,205,130',m,ly+16,70,.4+Math.sin(t*7)*.02);c.fillStyle='#c9a25a';c.fillRect(m-18,ly,36,4);c.fillStyle='#7a2e44';c.beginPath();c.moveTo(m-9,ly-13);c.lineTo(m+9,ly-13);c.lineTo(m+17,ly);c.lineTo(m-17,ly);c.fill();for(const k of[-12,0,12]){c.fillStyle='#8a6a48';c.fillRect(m+k-1,ly+4,2,6);c.fillStyle='#ffe9b0';c.fillRect(m+k-3,ly+10,6,7)}}
+   const chao=sh-18,alt=clamp(sh-bh-44,90,Math.min(sw*.66,250));
+   lados.forEach((w,k)=>{if(!w)return;const eu=w===falando;if(desde[k][0]!==w)desde[k]=[w,t];const q=Math.min(1,(t-desde[k][1])/.55),voa=w==='fantasma',base=sw*(k?.74:.26),cx=voa?base:base+(1-q)*(k?sw*.4:-sw*.4);
+    halo(c,'255,220,160',base,chao-alt*.45,alt*.7,eu?.2:.05);c.fillStyle='#0008';c.beginPath();c.ellipse(cx,chao,alt*.27,alt*.04,0,0,7);c.fill();
+    c.globalAlpha=(eu?1:.6)*(voa?q:1);spr(c,w,cx,chao,eu?alt:alt*.9,eu?t:t*.6+k,q<1&&!voa?'w':eu&&typer?'t':'i');c.globalAlpha=1});
+   /* o balão desce até a cabeça de quem fala */
+   bal.style.top=Math.max(8,chao-alt*1.02-bh-12)+'px';bal.style.setProperty('--tx',(lados.indexOf(falando)?70:22)+'%');
+   palcoRaf=requestAnimationFrame(f)};f()};
  const show=()=>{stop();if(i>=lines.length)return close();const l=lines[i],op=l&&l.op;
   let w,t;if(op){const a=lines[i-1];[w,t]=a&&!a.op?a:['hero','...']}else[w,t]=l;
   const id=idArte(w),k=id==='hero'?0:1;lados[k]=id==='outro'?'outro':id;falando=lados[k];
   const lastL=i===lines.length-1,fim=lastL&&choices&&!op,bts=op?op:fim?choices:null;
-  box.innerHTML=`<div class="bal" style="--c:${['#2fb3a6','#a34f7c'][k]};--tx:${k?72:20}%"><b>${nomeDe(w)}</b><p>${t}</p></div><canvas width="400" height="190" aria-hidden="true"></canvas>`+
+  box.innerHTML=`<div class="palco"><canvas aria-hidden="true"></canvas><div class="bal" style="--c:${['#2fb3a6','#a34f7c'][k]};--tx:${k?70:22}%"><b>${nomeDe(w)}</b><p>${t}</p></div></div>`+
    (bts?bts.map((o,n)=>`<button class="big" id="c${n}">${o[0]}</button>`).join(''):`<div class="nav"><button id="nx">${lastL?'Vamos':'Continuar'}</button>${lastL?'':'<button class="sk" id="sk">Pular</button>'}</div>`);
   palco(box.querySelector('canvas'));
   if(op){op.forEach((o,n)=>$('c'+n).onclick=()=>{if(o[2]){G.flags=G.flags||{};G.flags[o[2]]=true}lines.splice(i,1,...(o[1]||[]));show()});return}

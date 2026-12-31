@@ -1,5 +1,17 @@
 # Versões
 
+## v3.2 — 31/12/2026
+
+- Projeto Android (WebView, offline), ícone, arte de loja e guia de publicação.
+
+## v3.1 — 31/12/2026
+
+- Gráficos refeitos: personagens, cômodos, intro, diálogos, puzzles, chefe e finais.
+
+## v3.0 — 31/12/2026
+
+- Roteiro revisado pelo autor. Corrigida a escolha secreta que ficava marcada após recarregar.
+
 ## v2.0 — 30/12/2026
 - Introdução animada: prédio rachado, nuvem espectral e chegada da heroína Nika Vale.
 - Personagens pixelizados de corpo inteiro, balões de conversa e detalhes de corredor.
