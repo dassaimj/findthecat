@@ -47,12 +47,12 @@ with sync_playwright() as p:
     html=Path(__file__).resolve().with_name('index.html').read_text()
     g.route('http://predio.test/**',lambda r:r.fulfill(body=html,content_type='text/html; charset=utf-8'))
     g.goto('http://predio.test/');g.evaluate("localStorage.clear()");g.reload();g.click('#a');g.click('#pular');passa(g)
-    r=g.evaluate("""()=>{const t=i=>STORY[i].filter(l=>!l.op).map(l=>l[1]).join(' '),num={3:/3 fusíveis|Três fusíveis/,4:/Quatro fusíveis/},bad=[];
+    r=g.evaluate("""()=>{const t=i=>STORY[i].filter(l=>!l.op).map(l=>l[1]).join(' '),num={3:/(3|três) fusíveis/i,4:/(4|quatro) fusíveis/i},bad=[];
       if(STORY.length!==ROOMS.length||LEMBRANCAS.length!==ROOMS.length)bad.push('tamanho');
       for(let i=0;i<ROOMS.length;i++){floor(i);if(QUADRO[i]&&!num[QUADRO[i]].test(t(i)))bad.push('fusivel '+i);
         const d=G.cats.filter(c=>c.dis).length;if(i===0?d!==0:d<1)bad.push('disfarce '+i);
         if(G.props.some(p=>p.loot==='sino')!==(i===9))bad.push('sino '+i)}
-      if(!/almofada e de vaso/.test(t(1)))bad.push('aviso disfarce');if(!/dois/.test(t(6))||ROOMS[6].g!==2||ROOMS[5].g!==1)bad.push('vultos');return bad}""")
+      if(!/rabo/i.test(t(1)))bad.push('aviso disfarce');if(!/dois/i.test(t(6))||ROOMS[6].g!==2||ROOMS[5].g!==1)bad.push('vultos');return bad}""")
     ok('STORY bate com fusiveis, disfarces, vultos e sininho',not r,str(r))
     # save durante a lembranca
     for i,esp in ((3,4),(9,9)):
@@ -67,7 +67,7 @@ with sync_playwright() as p:
     # 3o final, rever finais e desafio
     g.click('#a');g.click('#pular');passa(g)
     def final(k):
-        for n in range(3):
+        for n in range(12):
             if g.is_visible('#c0'): break
             g.click('#nx')
         q=g.locator('#dlg .big').count();g.click(f'#c{k}')
@@ -86,7 +86,10 @@ with sync_playwright() as p:
     ok('sem compartilhar, copia',g.evaluate("copiado")==tx)
     tx=g.evaluate("textoDesafio('x')");ok('desafio inclui o link em http','http://predio.test/' in tx,tx)
     g.click('#a');g.click('#pular');passa(g);g.evaluate("()=>{floor(9);G.pause=false;finale()}")
-    g.click('#nx');ok('sem sininho so ha 2 escolhas',g.locator('#dlg .big').count()==2)
+    for n in range(12):
+        if g.is_visible('#c0'): break
+        g.click('#nx')
+    ok('sem sininho so ha 2 escolhas',g.locator('#dlg .big').count()==2)
     ok('sem erros nos novos testes',not errs,str(errs));errs.clear()
     # bateria: bot visita gatos e moveis em ordem aleatoria (180 px/s e 0,5 s de pausa por alvo)
     g.goto('http://predio.test/');g.evaluate("localStorage.clear()");g.reload();g.click('#a');g.click('#pular');passa(g)

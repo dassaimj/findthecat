@@ -11,7 +11,7 @@ const nota=(t,n)=>n===0&&t<=360?'S':n<=1&&t<=480?'A':n<=3&&t<=720?'B':'C';
 const updateBase=update;update=function(dt){const v=G.lives;updateBase(dt);if(G.lives<v){G.pego++;salvar()}};
 addEventListener('pagehide',salvar);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)salvar()});
-function enter(i){floor(i);salvar();const sala=()=>dialog(STORY[i]),b=BONUS[i];
+function enter(i){floor(i);for(const l of STORY[i])for(const o of l.op||[])if(o[2]&&G.flags)delete G.flags[o[2]];salvar();const sala=()=>dialog(STORY[i]),b=BONUS[i];
  if(!b||G.flags[b[1]]||(b[0]==='selo'&&!easter()))return sala();
  const feito=()=>{G.flags[b[1]]=true;salvar();sala()};
  dialog(b[2],()=>typeof puzzle==='function'?puzzle(b[0],feito):feito())}
