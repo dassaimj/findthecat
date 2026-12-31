@@ -61,7 +61,7 @@ function intro(done){const cv2=document.createElement('canvas'),bt=document.crea
  bt.id='pular';bt.textContent='Pular';bt.style.cssText='position:fixed;right:10px;top:10px;z-index:7;border:0;border-radius:10px;padding:10px 18px;background:#ffffff2a;color:#fff;font:700 15px system-ui';
  document.body.append(cv2,bt);const c=cv2.getContext('2d'),t0=performance.now();let fim=false,raf;
  const sair=()=>{if(fim)return;fim=true;cancelAnimationFrame(raf);clearTimeout(timer);cv2.remove();bt.remove();done&&done()};
- const timer=setTimeout(sair,13000);bt.onclick=sair;
+ const timer=setTimeout(sair,18500);bt.onclick=sair;
  const frame=()=>{if(fim)return;const t=(performance.now()-t0)/1000,w=Math.round(innerWidth/2),h=Math.round(innerHeight/2);if(cv2.width!==w||cv2.height!==h){cv2.width=w;cv2.height=h}
   const r=(k,a,b,l,m)=>{c.fillStyle=k;c.fillRect(a|0,b|0,l|0,m|0)},el=(k,a,b,rx,ry)=>{c.fillStyle=k;c.beginPath();c.ellipse(a,b,rx,ry,0,0,7);c.fill()};
   const g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,'#0a0818');g.addColorStop(1,'#3a2450');c.fillStyle=g;c.fillRect(0,0,w,h);
@@ -84,14 +84,15 @@ function intro(done){const cv2=document.createElement('canvas'),bt=document.crea
     if(n%5===2){r('#cfc8da55',jx,jy,4,1);r('#cfc8da55',jx+1,jy+1,1,4)}
     if(n===3){r('#20162a',jx+jw*.25,jy+jh*.35,jw*.3,jh*.65)}}}
   c.strokeStyle='#150e1c';c.lineWidth=1.5;for(const[u,v]of[[.04,.05],[.72,.3],[.3,.55],[.93,.68]]){let a=bx+bw*u,b=by+bh*v;c.beginPath();c.moveTo(a,b);for(let k=0;k<6;k++){a+=k%2?7:-3;b+=8;c.lineTo(a,b)}c.stroke()}
-  const ab=clamp((t-5)/1,0,1),dw=bw*.2,dh=bh*.2,dx=cx-dw/2,dy=chao-dh;r('#20162a',dx-3,dy-3,dw+6,dh+3);r(ab?'#e8a94e':'#5a3b2c',dx,dy,dw,dh);r('#5a3b2c',dx,dy,dw*(1-ab*.85),dh);
+  const ab=clamp((t-11.5)/1,0,1),dw=bw*.2,dh=bh*.2,dx=cx-dw/2,dy=chao-dh;r('#20162a',dx-3,dy-3,dw+6,dh+3);r(ab?'#e8a94e':'#5a3b2c',dx,dy,dw,dh);r('#5a3b2c',dx,dy,dw*(1-ab*.85),dh);
   r('#7a6070',dx-8,chao-2,dw+16,4);r('#171022',0,chao+2,w,h-chao);r('#241a30',0,chao+10,w,3);
   for(let k=0;k<12;k++)r('#0c0814',k*31%w,chao-6-k%3*3,2,8+k%3*3);
-  const alt=Math.max(34,bh*.27),hx=-20+(dx-alt*.28+20)*clamp(t/4.5,0,1);
+  const alt=Math.max(34,bh*.27),hx=-20+(dx-alt*.28+20)*clamp((t-5)/5,0,1);
   if(ab>.5)spr(c,'senhora',cx+dw*.12,chao,alt,t);
-  spr(c,'hero',hx,chao+4+(t<4.5?Math.abs(Math.sin(t*9))*-2:0),alt,t);
-  const leg=t<2.5?'Um prédio velho, meio abandonado...':t<5?'E uma nuvem que não vai embora.':t<7.5?'Ela chegou. Bateu à porta.':t<10?'— Demorou. E não limpe os pés aí.':'— Entre logo, antes que ele veja.';
-  c.font='700 9px system-ui';c.textAlign='center';r('#0a0818dd',0,h-30,w,22);c.fillStyle='#f4efff';c.fillText(leg,cx,h-16,w-10);
+  spr(c,'hero',hx,chao+4+(t>5&&t<10?Math.abs(Math.sin(t*9))*-2:0),alt,t);
+  const leg=['Um prédio antigo. Abandonado pelo tempo...','Mas nem todas as histórias terminam quando alguém vai embora.','A névoa nunca se dissipa. E há luzes que insistem em acender.','Nika Vale chegou. Bateu à porta.','Vera: Demorou. E não limpe os pés aí.','Vera: Entre logo. Antes que ele perceba.'][Math.min(5,t/3|0)];
+  c.font='700 9px system-ui';c.textAlign='center';const ls=[''];for(const p of leg.split(' ')){const n=ls.length-1,u=(ls[n]+' '+p).trim();if(c.measureText(u).width>w-16&&ls[n])ls.push(p);else ls[n]=u}
+  r('#0a0818dd',0,h-20-ls.length*11,w,11+ls.length*11);c.fillStyle='#f4efff';ls.forEach((l,k)=>c.fillText(l,cx,h-7-ls.length*11+k*11,w-10));
   raf=requestAnimationFrame(frame)};frame()}
 
 /* ---------- balões de conversa ---------- */

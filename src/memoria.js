@@ -7,16 +7,18 @@ function disfarce(c){const{x:a,y:b}=P(c),f=(G.t+c.blink)%2.6,mexe=f<1?Math.sin(f
  else{x.fillStyle='#c0567a';x.beginPath();x.moveTo(a-21,b-15);x.quadraticCurveTo(a,b-8,a+21,b-15);x.quadraticCurveTo(a+15,b+4,a+21,b+21);x.quadraticCurveTo(a,b+15,a-21,b+21);x.quadraticCurveTo(a-15,b+4,a-21,b-15);x.fill();x.stroke();ell(a,b+3,3.5,3.5,'#ffd36b');for(const[i,j]of[[-21,-15],[21,-15],[-21,21],[21,21]])ell(a+i,b+j,3,3,'#ffd36b')}
  ring(a,b,c.hold/1.1)}
 /* a cor volta: cômodo concluído acende por inteiro e mostra uma lembrança */
-const LEMBRANCAS=['Lily pulava amarelinha na portaria enquanto o pai varria.',
-'A velha gata cinza dormia na roupa limpa. Elias fingia que não via.',
-'Domingo de futebol no rádio. Lily torcia só para ver o pai pular.',
-'Bolo de fubá na janela. O primeiro pedaço era sempre dela.',
-'No escuro, Elias fazia passarinho de sombra para ela não ter medo.',
-'Ele lia devagar, com o dedo na linha. Ela fingia que ensinava.',
-'Um desenho de giz: pai, filha e gata, os três do mesmo tamanho.',
-'Seis velas no bolo. Ele apagou junto, para ela não queimar o dedo.',
-'O sininho da gata. Lily tocava, e o pai vinha de onde estivesse.',
-'Na cabeceira, um retrato. Atrás, a lápis: "minha menina, 6 anos".'];
+const LEMBRANCAS=[
+"Lily pulava amarelinha na entrada enquanto o pai varria. Ele sempre errava a contagem de propósito para fazê-la rir.",
+"A velha gata cinzenta dormia sobre as roupas limpas. Elias fingia não perceber. Lily sabia que ele adorava.",
+"Domingo de futebol no rádio. Lily torcia só para ver o pai pular quando saía um gol.",
+"O cheiro de bolo de fubá tomava a cozinha. O primeiro pedaço era sempre de Lily.",
+"Quando faltava luz, Elias fazia passarinhos de sombra. Lily dizia que nenhum deles voava tão bem quanto o pai.",
+"Ele lia devagar, acompanhando as palavras com o dedo. Ela fingia que estava ensinando o pai a ler.",
+"Um desenho de giz na parede: pai, filha e gata. Os três tinham exatamente o mesmo tamanho.",
+"Seis velas sobre o bolo. Elias apagou todas junto com Lily, para ela não queimar o dedo.",
+"O sininho da gata tocava pelo corredor. Lily chamava, e o pai aparecia de onde estivesse.",
+"Na cabeceira, um retrato antigo. Atrás, escrito a lápis: \"Minha menina, seis anos.\""
+];
 const PAREDES=['#e9b98a','#a9d6d0','#f0c27b','#f3dc8c','#c9b3ea','#b9d49a','#f2a9a0','#f6b8d0','#d8b48c','#a8c4f0'];
 let rev=null;
 function lembrar(){const i=G.f,jogo=G;G.pause=true;touch=null;rev={g:G,t0:performance.now()};
